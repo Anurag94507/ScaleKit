@@ -34,7 +34,7 @@
   align-items: center;
   gap: 6px;
   padding: 7px 10px;
-  border: 1px solid rgba(247, 246, 242, 0.28);
+  border: 1px solid rgba(245, 243, 238, 0.28);
   border-radius: 100px;
   color: var(--ivory);
   font-size: 8px;
@@ -63,7 +63,7 @@
 
 .work-disclaimer > p {
   margin-top: 16px;
-  color: rgba(247, 246, 242, 0.55);
+  color: rgba(245, 243, 238, 0.55);
   font-size: 11px;
   line-height: 1.7;
 }
@@ -130,7 +130,7 @@
 }
 
 .project-index {
-  color: rgba(247, 246, 242, 0.85);
+  color: rgba(245, 243, 238, 0.85);
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -144,7 +144,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  box-shadow: 0 0 0 5px rgba(247, 246, 242, 0.15);
+  box-shadow: 0 0 0 5px rgba(245, 243, 238, 0.15);
 }
 
 .project-info {
@@ -152,7 +152,7 @@
   grid-template-columns: 1fr auto;
   gap: 0 30px;
   padding-top: 19px;
-  border-top: 1px solid rgba(247, 246, 242, 0.17);
+  border-top: 1px solid rgba(245, 243, 238, 0.17);
   margin-top: 15px;
 }
 
@@ -171,7 +171,7 @@
 }
 
 .project-title-row > span {
-  color: rgba(247, 246, 242, 0.38);
+  color: rgba(245, 243, 238, 0.38);
   font-size: 9px;
   font-weight: 600;
 }
@@ -179,7 +179,7 @@
 .project-category {
   grid-column: 1 / -1;
   margin-top: 7px;
-  color: rgba(247, 246, 242, 0.45);
+  color: rgba(245, 243, 238, 0.45);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -189,14 +189,14 @@
 .project-summary {
   max-width: 49ch;
   margin-top: 16px;
-  color: rgba(247, 246, 242, 0.74);
+  color: rgba(245, 243, 238, 0.74);
   font-size: 12px;
   line-height: 1.65;
 }
 
 .project-scope {
   align-self: end;
-  color: rgba(247, 246, 242, 0.4);
+  color: rgba(245, 243, 238, 0.4);
   font-size: 9px;
   line-height: 1.6;
   text-align: right;
@@ -227,11 +227,11 @@
 }
 
 .project-end-card .eyebrow {
-  color: rgba(21, 21, 19, 0.6);
+  color: rgba(20, 20, 20, 0.6);
 }
 
 .project-end-card .eyebrow > span {
-  border-color: rgba(21, 21, 19, 0.35);
+  border-color: rgba(20, 20, 20, 0.35);
 }
 
 .project-end-card h3 {
@@ -248,7 +248,7 @@
 
 .project-end-note {
   margin-top: 20px;
-  color: rgba(21, 21, 19, 0.52);
+  color: rgba(20, 20, 20, 0.52);
   font-size: 9px;
 }
 
@@ -424,7 +424,7 @@
   left: 40%;
   width: 800px;
   height: 800px;
-  background: radial-gradient(circle, rgba(36, 68, 237, 0.42), transparent 65%);
+  background: radial-gradient(circle, rgba(48, 60, 233, 0.42), transparent 65%);
   pointer-events: none;
 }
 
@@ -451,7 +451,7 @@
 }
 
 .integrated-copy p {
-  color: rgba(247, 246, 242, 0.58);
+  color: rgba(245, 243, 238, 0.58);
   font-size: 12px;
   line-height: 1.7;
 }
@@ -459,7 +459,7 @@
 .integrated-copy p + p {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid rgba(247, 246, 242, 0.14);
+  border-top: 1px solid rgba(245, 243, 238, 0.14);
 }
 
 .integrated-board {
@@ -566,7 +566,7 @@
   right: 0;
   left: 0;
   height: 1px;
-  background: rgba(247, 246, 242, 0.22);
+  background: rgba(245, 243, 238, 0.22);
 }
 
 .integrated-orbit {
@@ -602,7 +602,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-top: 45px;
-  border-top: 1px solid rgba(247, 246, 242, 0.18);
+  border-top: 1px solid rgba(245, 243, 238, 0.18);
 }
 
 .integrated-flow-step {
@@ -611,7 +611,7 @@
   align-items: baseline;
   gap: 13px;
   padding: 19px 18px 0 0;
-  border-right: 1px solid rgba(247, 246, 242, 0.18);
+  border-right: 1px solid rgba(245, 243, 238, 0.18);
 }
 
 .integrated-flow-step + .integrated-flow-step {
@@ -623,7 +623,7 @@
 }
 
 .integrated-flow-step > span {
-  color: rgba(247, 246, 242, 0.38);
+  color: rgba(245, 243, 238, 0.38);
   font-size: 8px;
   font-weight: 600;
 }
@@ -662,7 +662,7 @@
   right: -160px;
   width: 600px;
   height: 600px;
-  border: 1px solid rgba(255, 77, 46, 0.32);
+  border: 1px solid rgba(241, 61, 50, 0.32);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -671,7 +671,7 @@
 .contact-orbit::after {
   content: '';
   position: absolute;
-  border: 1px solid rgba(36, 68, 237, 0.15);
+  border: 1px solid rgba(48, 60, 233, 0.15);
   border-radius: 50%;
 }
 
@@ -778,14 +778,14 @@
 }
 
 .contact-contact-card p span {
-  color: rgba(247, 246, 242, 0.55);
+  color: rgba(245, 243, 238, 0.55);
 }
 
 .contact-form-wrap {
   padding: clamp(22px, 3vw, 38px);
   background: var(--paper);
-  border: 1px solid rgba(21, 21, 19, 0.14);
-  box-shadow: 0 30px 80px rgba(21, 21, 19, 0.06);
+  border: 1px solid rgba(20, 20, 20, 0.14);
+  box-shadow: 0 30px 80px rgba(20, 20, 20, 0.06);
 }
 
 .contact-form-head {
@@ -832,7 +832,7 @@
   width: 100%;
   padding: 13px 13px;
   background: #fbfaf7;
-  border: 1px solid rgba(21, 21, 19, 0.13);
+  border: 1px solid rgba(20, 20, 20, 0.13);
   border-radius: 0;
   font-size: 13px;
   line-height: 1.4;
@@ -940,7 +940,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(50px, 8vw, 130px);
   padding-bottom: 60px;
-  border-bottom: 1px solid rgba(247, 246, 242, 0.17);
+  border-bottom: 1px solid rgba(245, 243, 238, 0.17);
 }
 
 .brand--footer {
@@ -950,7 +950,7 @@
 .footer-brand > p {
   max-width: 34ch;
   margin-top: 22px;
-  color: rgba(247, 246, 242, 0.5);
+  color: rgba(245, 243, 238, 0.5);
   font-size: 12px;
   line-height: 1.7;
 }
@@ -969,7 +969,7 @@
 
 .footer-col-title {
   margin-bottom: 6px;
-  color: rgba(247, 246, 242, 0.38);
+  color: rgba(245, 243, 238, 0.38);
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -979,7 +979,7 @@
 .footer-col a,
 .footer-location {
   width: fit-content;
-  color: rgba(247, 246, 242, 0.74);
+  color: rgba(245, 243, 238, 0.74);
   font-size: 11px;
   line-height: 1.45;
   transition: color 200ms ease;
@@ -991,7 +991,7 @@
 
 .footer-location {
   margin-top: 5px;
-  color: rgba(247, 246, 242, 0.35);
+  color: rgba(245, 243, 238, 0.35);
 }
 
 .footer-wordmark {
@@ -1015,8 +1015,8 @@
   gap: 24px;
   margin-top: 30px;
   padding: 21px 0 25px;
-  border-top: 1px solid rgba(247, 246, 242, 0.17);
-  color: rgba(247, 246, 242, 0.38);
+  border-top: 1px solid rgba(245, 243, 238, 0.17);
+  color: rgba(245, 243, 238, 0.38);
   font-size: 8px;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -1028,7 +1028,7 @@
 
 .footer-bottom a {
   justify-self: end;
-  color: rgba(247, 246, 242, 0.62);
+  color: rgba(245, 243, 238, 0.62);
   transition: color 200ms ease;
 }
 

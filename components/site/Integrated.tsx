@@ -21,7 +21,7 @@ export default function Integrated() {
       <div className="container">
         <div className="section-top section-top--light" data-reveal>
           <p className="eyebrow eyebrow--light">
-            <span>06</span> Integrated by default
+            <span>04</span> Integrated by default
           </p>
           <p className="section-top-note">
             One loop.

@@ -1,0 +1,14 @@
+node_modules
+.next
+.next-static
+out
+static-site/.next
+static-site/out
+infinityfree-deploy
+screenshots
+data
+.env
+.env.*
+.git
+*.log
+scalekit-infinityfree-*.zip

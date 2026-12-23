@@ -1,5 +1,5 @@
 import 'server-only';
-import { getDb } from '@/lib/db';
+import { getPublishedChunks } from '@/lib/data/knowledge';
 
 export type KnowledgeChunk = {
   id: number;
@@ -9,73 +9,52 @@ export type KnowledgeChunk = {
   category: string;
 };
 
-/**
- * Simple text-based RAG retrieval from published knowledge documents.
- * Uses SQLite FTS-like LIKE search since we don't have pgvector.
- * Returns relevant chunks for the user's query.
- */
-export function retrieveKnowledge(query: string, limit = 5): KnowledgeChunk[] {
-  const db = getDb();
-
-  // Get all published knowledge documents
-  const docs = db
-    .prepare(
-      `SELECT id, title, category, content FROM knowledge_documents WHERE published = 1`
-    )
-    .all() as { id: number; title: string; category: string; content: string }[];
-
-  if (docs.length === 0) return [];
-
-  // Simple relevance scoring based on keyword overlap
-  const queryTerms = query
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((t) => t.length > 2);
-
-  const scored = docs.map((doc) => {
-    const text = `${doc.title} ${doc.category} ${doc.content}`.toLowerCase();
-    let score = 0;
-    for (const term of queryTerms) {
-      const regex = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
-      const matches = text.match(regex);
-      if (matches) score += matches.length;
-    }
-    // Also check for exact phrase matches
-    if (text.includes(query.toLowerCase())) score += 10;
-    return { doc, score };
-  });
-
-  // Sort by score, take top results
-  scored.sort((a, b) => b.score - a.score);
-  const topDocs = scored.filter((s) => s.score > 0).slice(0, limit);
-
-  // If no matches, return all published docs (limited)
-  if (topDocs.length === 0) {
-    return docs.slice(0, 3).map((doc) => ({
-      id: doc.id,
-      documentId: doc.id,
-      documentTitle: doc.title,
-      content: doc.content.slice(0, 1000),
-      category: doc.category
-    }));
-  }
-
-  return topDocs.map(({ doc }) => ({
-    id: doc.id,
-    documentId: doc.id,
-    documentTitle: doc.title,
-    content: doc.content.slice(0, 1000),
-    category: doc.category
-  }));
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /**
- * Format retrieved knowledge as context for the LLM.
+ * Keyword-based retrieval over published knowledge chunks. Approved knowledge
+ * is treated as data only; callers wrap it with an explicit data notice.
  */
+export async function retrieveKnowledge(query: string, limit = 4): Promise<KnowledgeChunk[]> {
+  const rows = await getPublishedChunks();
+  if (rows.length === 0) return [];
+
+  const normalized = query.toLowerCase().trim();
+  const terms = normalized
+    .split(/\s+/)
+    .map((term) => term.replace(/[^\p{L}\p{N}]/gu, ''))
+    .filter((term) => term.length > 2);
+
+  const scored = rows.map((row) => {
+    const text = `${row.title} ${row.category} ${row.content}`.toLowerCase();
+    let score = 0;
+    for (const term of terms) {
+      const matches = text.match(new RegExp(escapeRegex(term), 'gi'));
+      if (matches) score += matches.length;
+    }
+    if (normalized.length > 6 && text.includes(normalized)) score += 10;
+    return { row, score };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  let top = scored.filter((item) => item.score > 0).slice(0, limit);
+  if (top.length === 0) {
+    top = scored.slice(0, Math.min(3, limit));
+  }
+  return top.map(({ row }) => ({
+    id: Number(row.id),
+    documentId: Number(row.document_id),
+    documentTitle: row.title,
+    content: row.content.slice(0, 1000),
+    category: row.category
+  }));
+}
+
 export function formatKnowledgeContext(chunks: KnowledgeChunk[]): string {
   if (chunks.length === 0) return '';
-
   return chunks
-    .map((c) => `[${c.documentTitle} (${c.category})]: ${c.content}`)
+    .map((chunk) => `[${chunk.documentTitle} (${chunk.category})]: ${chunk.content}`)
     .join('\n\n');
 }

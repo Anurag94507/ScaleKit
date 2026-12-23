@@ -6,6 +6,7 @@ import './work-contact.css';
 import './chat.css';
 import './responsive.css';
 import './upgrade.css';
+import './experience.css';
 import SmoothScroll from '@/components/motion/SmoothScroll';
 
 const displayFont = Plus_Jakarta_Sans({
@@ -74,7 +75,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#F7F6F2',
+  themeColor: '#F5F3EE',
   colorScheme: 'light'
 };
 

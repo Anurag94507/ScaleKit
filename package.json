@@ -5,9 +5,19 @@
   "scripts": {
     "dev": "next dev -H 127.0.0.1",
     "build": "next build",
-    "start": "next start -H 127.0.0.1 -p 3000",
+    "start": "node scripts/start.mjs",
+    "start:local": "next start -H 127.0.0.1 -p 3000",
+    "build:static": "node scripts/build-infinityfree.mjs",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm run build"
+    "check": "npm run typecheck && npm run build",
+    "lint": "eslint .",
+    "db:migrate": "node scripts/migrate-sqlite-to-pg.mjs",
+    "db:verify": "node scripts/migrate-sqlite-to-pg.mjs --pglite",
+    "db:backup": "node scripts/backup-db.mjs",
+    "admin:create": "node scripts/admin.mjs create",
+    "admin:reset-password": "node scripts/admin.mjs reset-password",
+    "admin:list": "node scripts/admin.mjs list",
+    "test:e2e": "node scripts/e2e.mjs"
   },
   "engines": {
     "node": ">=20.9.0"
@@ -17,18 +27,25 @@
     "framer-motion": "^11.15.0",
     "gsap": "^3.12.7",
     "lenis": "^1.1.20",
-    "next": "15.1.6",
+    "next": "^15.5.31",
+    "pg": "^8.23.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "resend": "^6.51.0",
     "three": "^0.171.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@eslint/eslintrc": "^3.3.7",
     "@types/better-sqlite3": "^7.6.12",
     "@types/node": "^22.10.5",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.0.6",
     "@types/react-dom": "^19.0.3",
     "@types/three": "^0.171.0",
     "autoprefixer": "^10.4.20",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3"

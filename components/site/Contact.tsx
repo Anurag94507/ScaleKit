@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Magnetic from '@/components/ui/Magnetic';
+import { apiUrl } from '@/lib/api-base';
 import { services, studioEmail, whatsappHref } from '@/lib/content';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
@@ -10,6 +11,7 @@ export default function Contact() {
   const [status, setStatus] = useState<Status>('idle');
   const [message, setMessage] = useState('');
   const [reference, setReference] = useState('');
+  const submissionKey = useRef('');
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -19,14 +21,27 @@ export default function Contact() {
     const formData = new FormData(form);
     const payload = Object.fromEntries(formData.entries());
 
+    // One key per submission attempt. Retries and double-clicks reuse it, so
+    // the server returns the existing reference instead of creating a duplicate.
+    if (!submissionKey.current) {
+      submissionKey.current =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+    }
+
     setStatus('loading');
     setMessage('');
 
     try {
-      const response = await fetch('/api/inquiry', {
+      const response = await fetch(apiUrl('/api/inquiry'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        credentials: 'omit',
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': submissionKey.current
+        },
+        body: JSON.stringify({ ...payload, idempotencyKey: submissionKey.current })
       });
       const data = (await response.json().catch(() => ({}))) as {
         error?: string;
@@ -42,6 +57,7 @@ export default function Contact() {
       setStatus('success');
       setReference(data.reference || '');
       setMessage('Thank you. Your brief is with us.');
+      submissionKey.current = '';
       form.reset();
     } catch {
       setStatus('error');
@@ -251,7 +267,11 @@ export default function Contact() {
               </Magnetic>
               <p className="form-privacy">
                 By sending this, you agree to be contacted about your enquiry.
-                We never sell your details.
+                We never sell your details. Read our{' '}
+                <a href="/privacy" style={{ textDecoration: 'underline' }}>
+                  privacy notice
+                </a>
+                .
               </p>
             </div>
           </form>

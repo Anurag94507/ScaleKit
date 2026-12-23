@@ -17,28 +17,29 @@ const chapters = [
     label: 'Attract',
     index: '01',
     title: 'Make them stop.',
-    copy: 'A sharp point of view, a visual world and a reason to look twice. We turn the scroll into a pause.'
-  },
-  {
-    label: 'Engage',
-    index: '02',
-    title: 'Make them stay.',
-    copy: 'Content, product and story working together. Every touchpoint gives people another reason to lean in.'
+    copy: 'A sharp point of view, a visual world and a reason to look twice. Campaigns earn the first look.'
   },
   {
     label: 'Convert',
+    index: '02',
+    title: 'Make them choose.',
+    copy: 'Media, message and product aligned around one decision. The path from interest to action stays clear.'
+  },
+  {
+    label: 'Return',
     index: '03',
-    title: 'Make them move.',
-    copy: 'The path from interest to action, made clear. Media, message and product aligned around one decision.'
+    title: 'Make it last.',
+    copy: 'Product behaviour feeds the next campaign, and the next campaign feeds the product. One loop that keeps learning.'
   }
 ];
 
 const INTRO_START = 0.02;
 const INTRO_END = 0.1;
-const CHAPTER_START = 0.115;
-const CHAPTER_STEP = 0.205;
-const CHAPTER_LEN = 0.185;
-const PORTAL_START = 0.8;
+const CHAPTER_START = 0.09;
+const CHAPTER_STEP = 0.225;
+// Chapters overlap at their edges, so one is always visible while scrolling.
+const CHAPTER_LEN = 0.33;
+const PORTAL_START = 0.84;
 
 function smoothstep(min: number, max: number, value: number) {
   const x = Math.min(1, Math.max(0, (value - min) / (max - min)));
@@ -126,23 +127,28 @@ export default function BrandJourney() {
         intro.current.style.pointerEvents = opacity > 0.4 ? 'auto' : 'none';
       }
 
+      let nearest = 0;
+      let nearestDistance = Infinity;
       chapterRefs.current.forEach((element, index) => {
         if (!element) return;
         const start = CHAPTER_START + index * CHAPTER_STEP;
         const end = start + CHAPTER_LEN;
         const enter = smoothstep(start, start + 0.035, p);
-        const exit = 1 - smoothstep(end - 0.03, end + 0.005, p);
+        const exit = 1 - smoothstep(end - 0.02, end, p);
         const visibility = Math.min(enter, exit);
-        element.style.opacity = String(visibility);
-        element.style.transform = `translate3d(0, ${((1 - visibility) * 28).toFixed(2)}px, 0)`;
+        element.style.opacity = visibility.toFixed(3);
+        element.style.transform = `translate3d(0, ${((1 - visibility) * 22).toFixed(2)}px, 0)`;
         element.style.pointerEvents = visibility > 0.5 ? 'auto' : 'none';
+        const distance = Math.abs(p - (start + CHAPTER_STEP * 0.5));
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearest = index;
+        }
       });
 
       railRefs.current.forEach((element, index) => {
         if (!element) return;
-        const start = CHAPTER_START + index * CHAPTER_STEP;
-        const active = p >= start - 0.015 && p < start + CHAPTER_LEN + 0.02;
-        element.classList.toggle('is-active', active);
+        element.classList.toggle('is-active', index === nearest);
       });
 
       if (progressBar.current) {
@@ -150,12 +156,12 @@ export default function BrandJourney() {
       }
 
       if (portal.current) {
-        const portalProgress = smoothstep(PORTAL_START, 0.975, p);
+        const portalProgress = smoothstep(PORTAL_START, 0.9, p);
         portal.current.style.opacity = p > PORTAL_START - 0.02 ? '1' : '0';
         portal.current.style.transform = `scale(${(0.03 + portalProgress * 0.99).toFixed(4)})`;
       }
       if (portalCopy.current) {
-        const copyProgress = smoothstep(0.875, 0.95, p);
+        const copyProgress = smoothstep(0.84, 0.875, p);
         portalCopy.current.style.opacity = String(copyProgress);
         portalCopy.current.style.transform = `translate3d(0, ${((1 - copyProgress) * 26).toFixed(2)}px, 0)`;
       }
@@ -183,7 +189,7 @@ export default function BrandJourney() {
   const goToChapter = (index: number) => {
     const el = section.current;
     if (!el) return;
-    const targetProgress = CHAPTER_START + index * CHAPTER_STEP + 0.095;
+    const targetProgress = CHAPTER_START + index * CHAPTER_STEP + 0.13;
     const sectionTop = el.getBoundingClientRect().top + window.scrollY;
     const top = sectionTop + targetProgress * (el.offsetHeight - window.innerHeight);
     if (window.__scalekitScrollTo) {
@@ -200,6 +206,10 @@ export default function BrandJourney() {
       ref={section}
       aria-labelledby="journey-title"
     >
+      {/* Without JavaScript the pinned scene cannot run, so show the static chapter list. */}
+      <noscript>
+        <style>{`.journey{height:auto!important}.journey-stage{display:none!important}.journey-static{display:block!important}`}</style>
+      </noscript>
       <div className="journey-stage" ref={stage}>
         <div className="journey-atmosphere" aria-hidden="true" />
         <div className="journey-fallback" aria-hidden="true">
@@ -217,24 +227,24 @@ export default function BrandJourney() {
 
         <div className="journey-chrome">
           <p className="eyebrow eyebrow--light">
-            <span>02</span> Brand journey
+            <span>03</span> Integrated growth
           </p>
           <p className="journey-sound">
             <span className="journey-sound-dot" aria-hidden="true" />
-            Scroll to turn the object
+            Scroll to turn the loop
           </p>
         </div>
 
         <div className="journey-intro" ref={intro}>
-          <p className="journey-kicker">Attention has a shape.</p>
+          <p className="journey-kicker">Growth has a shape.</p>
           <h2 className="journey-title display" id="journey-title">
             We give it
             <br />
             a direction.
           </h2>
           <p className="journey-intro-copy">
-            Three moves, one continuous story. Scroll to turn the object and
-            travel from first look to final click.
+            One continuous loop: campaigns feed the product, and product
+            behaviour feeds the next campaign. Scroll to turn the object.
           </p>
         </div>
 
@@ -289,15 +299,15 @@ export default function BrandJourney() {
 
         <div className="journey-portal" ref={portal} aria-hidden="true">
           <div className="journey-portal-copy" ref={portalCopy}>
-            <span>And now</span>
-            <strong>the work.</strong>
+            <span>One team</span>
+            <strong>one loop.</strong>
             <div className="journey-portal-preview">
               {services.map((service) => (
                 <span key={service.id}>{service.short}</span>
               ))}
             </div>
             <span className="journey-portal-cue">
-              Next — Capabilities <i>↓</i>
+              Next — Integrated growth <i>↓</i>
             </span>
           </div>
         </div>
@@ -306,9 +316,9 @@ export default function BrandJourney() {
       <div className="journey-static">
         <div className="journey-static-head">
           <p className="eyebrow">
-            <span>02</span> Brand journey
+            <span>03</span> Integrated growth
           </p>
-          <h2>Make them stop. Stay. Move.</h2>
+          <h2>Make them stop. Choose. Return.</h2>
         </div>
         <div className="journey-static-grid">
           {chapters.map((chapter) => (

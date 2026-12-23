@@ -120,18 +120,18 @@ export default function JourneyCanvas({ progress, pointer, onUnavailable }: Prop
     }
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#2444ED');
-    scene.fog = new THREE.FogExp2('#152898', 0.02);
+    scene.background = new THREE.Color('#303CE9');
+    scene.fog = new THREE.FogExp2('#1b2590', 0.02);
 
     const mobile = window.matchMedia('(max-width: 767px)').matches;
     const coarse = window.matchMedia('(pointer: coarse)').matches;
 
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
     camera.position.set(0, 0.3, 7.8);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.2 : 1.6));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.92;
+    renderer.toneMappingExposure = 0.95;
     renderer.domElement.setAttribute('aria-hidden', 'true');
     element.appendChild(renderer.domElement);
 
@@ -165,12 +165,12 @@ export default function JourneyCanvas({ progress, pointer, onUnavailable }: Prop
     const curve = new THREE.CatmullRomCurve3(curvePoints, true, 'catmullrom', 0.5);
     const ribbonGeometry = createRibbonGeometry(curve, mobile ? 210 : 340, 0.62, 0.15, 1.25);
     const ribbonMaterial = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#FF360F'),
-      roughness: 0.26,
-      metalness: 0.03,
-      clearcoat: 0.85,
-      clearcoatRoughness: 0.16,
-      envMapIntensity: 0.72,
+      color: new THREE.Color('#F13D32'),
+      roughness: 0.3,
+      metalness: 0.04,
+      clearcoat: 0.8,
+      clearcoatRoughness: 0.2,
+      envMapIntensity: 0.8,
       fog: false,
       side: THREE.DoubleSide
     });
@@ -180,7 +180,7 @@ export default function JourneyCanvas({ progress, pointer, onUnavailable }: Prop
 
     const haloGeometry = new THREE.TorusGeometry(3.12, 0.007, 6, mobile ? 96 : 160);
     const haloMaterial = new THREE.MeshBasicMaterial({
-      color: '#F7F6F2',
+      color: '#F5F3EE',
       transparent: true,
       opacity: 0.2
     });
@@ -200,7 +200,7 @@ export default function JourneyCanvas({ progress, pointer, onUnavailable }: Prop
     rim.position.set(-5, 1.2, -3.2);
     scene.add(rim);
 
-    const orangeBounce = new THREE.PointLight('#FF4D2E', 26, 12, 1.6);
+    const orangeBounce = new THREE.PointLight('#F13D32', 24, 12, 1.6);
     orangeBounce.position.set(-2.6, -2.2, 3);
     scene.add(orangeBounce);
 
@@ -214,7 +214,7 @@ export default function JourneyCanvas({ progress, pointer, onUnavailable }: Prop
     const particleGeometry = new THREE.BufferGeometry();
     particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     const particleMaterial = new THREE.PointsMaterial({
-      color: '#d9deff',
+      color: '#e6e2da',
       size: mobile ? 0.032 : 0.024,
       transparent: true,
       opacity: 0.48,
@@ -272,10 +272,10 @@ export default function JourneyCanvas({ progress, pointer, onUnavailable }: Prop
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
 
-    const bgBase = new THREE.Color('#2444ed');
-    const bgWarm = new THREE.Color('#1b2fb4');
-    const bgDeep = new THREE.Color('#0c1a68');
-    const bgPortal = new THREE.Color('#5f234f');
+    const bgBase = new THREE.Color('#303ce9');
+    const bgWarm = new THREE.Color('#2630c4');
+    const bgDeep = new THREE.Color('#141a5c');
+    const bgPortal = new THREE.Color('#141414');
     const currentBg = new THREE.Color();
 
     function render() {
@@ -344,8 +344,8 @@ export default function JourneyCanvas({ progress, pointer, onUnavailable }: Prop
       currentBg
         .copy(bgBase)
         .lerp(bgWarm, engage * 0.55)
-        .lerp(bgDeep, convert * 0.75)
-        .lerp(bgPortal, portal * 0.25);
+        .lerp(bgDeep, convert * 0.7)
+        .lerp(bgPortal, portal * 0.85);
       if (scene.background instanceof THREE.Color) scene.background.copy(currentBg);
       if (scene.fog instanceof THREE.FogExp2) scene.fog.color.copy(currentBg);
 

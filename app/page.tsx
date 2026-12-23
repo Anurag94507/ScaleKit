@@ -10,6 +10,7 @@ import Integrated from '@/components/site/Integrated';
 import Contact from '@/components/site/Contact';
 import Footer from '@/components/site/Footer';
 import Chat from '@/components/site/Chat';
+import { getPublishedProjects } from '@/lib/data/public-portfolio';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.studio';
 
@@ -36,7 +37,13 @@ const structuredData = {
   ]
 };
 
-export default function HomePage() {
+// Portfolio entries come from the database when they are published. The
+// helper falls back to the built-in concept projects, so the grid never blanks.
+export const revalidate = 300;
+
+export default async function HomePage() {
+  const workItems = await getPublishedProjects();
+
   return (
     <>
       <script
@@ -48,11 +55,11 @@ export default function HomePage() {
         <Hero />
         <Marquee />
         <Manifesto />
-        <BrandJourney />
         <Services />
-        <Work />
-        <Process />
+        <BrandJourney />
         <Integrated />
+        <Work items={workItems} />
+        <Process />
         <Contact />
       </main>
       <Footer />

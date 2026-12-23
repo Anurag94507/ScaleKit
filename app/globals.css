@@ -3,16 +3,16 @@
 @tailwind utilities;
 
 :root {
-  --ivory: #f7f6f2;
+  --ivory: #F5F3EE;
   --paper: #ffffff;
-  --ink: #151513;
-  --cobalt: #2444ed;
-  --orange: #ff4d2e;
-  --stone: #e9e6de;
+  --ink: #141414;
+  --cobalt: #303CE9;
+  --orange: #F13D32;
+  --stone: #E3E0D9;
   --mist: #e8eaff;
   --muted: #6c6a62;
-  --line: rgba(21, 21, 19, 0.16);
-  --line-light: rgba(247, 246, 242, 0.2);
+  --line: rgba(20, 20, 20, 0.16);
+  --line-light: rgba(245, 243, 238, 0.2);
   --gutter: clamp(20px, 4vw, 64px);
   --nav-h: 74px;
   --display: var(--font-display), 'Plus Jakarta Sans', 'Manrope', ui-sans-serif, system-ui, sans-serif;
@@ -165,7 +165,7 @@ ol {
   display: flex;
   gap: 10px;
   align-items: baseline;
-  color: rgba(21, 21, 19, 0.66);
+  color: rgba(20, 20, 20, 0.66);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -187,11 +187,11 @@ ol {
 }
 
 .eyebrow--light {
-  color: rgba(247, 246, 242, 0.72);
+  color: rgba(245, 243, 238, 0.72);
 }
 
 .eyebrow--light > span {
-  border-color: rgba(247, 246, 242, 0.4);
+  border-color: rgba(245, 243, 238, 0.4);
 }
 
 .section-top {
@@ -210,7 +210,7 @@ ol {
 
 .section-top--dark .eyebrow,
 .section-top--light .eyebrow {
-  color: rgba(247, 246, 242, 0.66);
+  color: rgba(245, 243, 238, 0.66);
 }
 
 .section-top-note {
@@ -223,7 +223,7 @@ ol {
 
 .section-top--dark .section-top-note,
 .section-top--light .section-top-note {
-  color: rgba(247, 246, 242, 0.6);
+  color: rgba(245, 243, 238, 0.6);
 }
 
 .magnetic {
@@ -315,19 +315,19 @@ ol {
   height: 7px;
   background: var(--orange);
   border-radius: 50%;
-  box-shadow: 0 0 0 0 rgba(255, 77, 46, 0.4);
+  box-shadow: 0 0 0 0 rgba(241, 61, 50, 0.4);
   animation: status-pulse 2.6s ease-out infinite;
 }
 
 @keyframes status-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(255, 77, 46, 0.35);
+    box-shadow: 0 0 0 0 rgba(241, 61, 50, 0.35);
   }
   70% {
-    box-shadow: 0 0 0 7px rgba(255, 77, 46, 0);
+    box-shadow: 0 0 0 7px rgba(241, 61, 50, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 77, 46, 0);
+    box-shadow: 0 0 0 0 rgba(241, 61, 50, 0);
   }
 }
 
@@ -343,12 +343,12 @@ ol {
   gap: 20px;
   padding-inline: var(--gutter);
   background: var(--ivory);
-  border-bottom: 1px solid rgba(21, 21, 19, 0.1);
+  border-bottom: 1px solid rgba(20, 20, 20, 0.1);
   transition: box-shadow 300ms ease;
 }
 
 .site-nav.is-scrolled {
-  box-shadow: 0 8px 32px rgba(21, 21, 19, 0.055);
+  box-shadow: 0 8px 32px rgba(20, 20, 20, 0.055);
 }
 
 .brand {
@@ -406,7 +406,7 @@ ol {
 .nav-link {
   position: relative;
   padding-block: 6px;
-  color: rgba(21, 21, 19, 0.74);
+  color: rgba(20, 20, 20, 0.74);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.005em;
@@ -782,7 +782,7 @@ ol {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  color: rgba(247, 246, 242, 0.78);
+  color: rgba(245, 243, 238, 0.78);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -815,7 +815,7 @@ ol {
 }
 
 .caption-muted {
-  color: rgba(247, 246, 242, 0.55);
+  color: rgba(245, 243, 238, 0.55);
   font-size: 9px;
   font-weight: 500;
   letter-spacing: 0.07em;
@@ -829,7 +829,7 @@ ol {
   gap: 20px;
   min-height: 52px;
   padding: 0 var(--gutter);
-  border-top: 1px solid rgba(21, 21, 19, 0.1);
+  border-top: 1px solid rgba(20, 20, 20, 0.1);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.12em;

@@ -63,6 +63,52 @@ export default function SmoothScroll() {
 
     if (canUseLenis()) startLenis();
 
+    // Handle hash navigation on initial load / direct links. Run after fonts
+    // and layout settle, and once more on load for late layout shifts. Stop
+    // as soon as the visitor scrolls or presses a key, so we never pull them back.
+    let userMoved = false;
+    const markUserMoved = () => {
+      userMoved = true;
+    };
+    window.addEventListener('wheel', markUserMoved, { passive: true });
+    window.addEventListener('touchstart', markUserMoved, { passive: true });
+    window.addEventListener('keydown', markUserMoved);
+
+    const handleInitialHash = () => {
+      if (userMoved) return;
+      const hash = window.location.hash;
+      if (!hash || hash === '#') return;
+      const target = document.getElementById(hash.slice(1));
+      if (!target) return;
+      const navHeight = document.querySelector<HTMLElement>('.site-nav')?.offsetHeight ?? 74;
+      const top = target.getBoundingClientRect().top + window.scrollY - navHeight;
+      window.__scalekitScrollTo?.(Math.max(0, top), { offset: 0, duration: 0, immediate: true });
+    };
+    const initialHashTimers = [
+      window.setTimeout(handleInitialHash, 140),
+      window.setTimeout(handleInitialHash, 500),
+      window.setTimeout(handleInitialHash, 1000)
+    ];
+    window.addEventListener('load', handleInitialHash);
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(handleInitialHash).catch(() => undefined);
+    }
+
+    // Hash changes while the page is open (links, back/forward, typed hash).
+    const onHashChange = () => {
+      const hash = window.location.hash;
+      if (!hash || hash === '#top') {
+        window.__scalekitScrollTo?.(0, { offset: 0, duration: 0, immediate: true });
+        return;
+      }
+      const target = document.getElementById(hash.slice(1));
+      if (!target) return;
+      const navHeight = document.querySelector<HTMLElement>('.site-nav')?.offsetHeight ?? 74;
+      const top = target.getBoundingClientRect().top + window.scrollY - navHeight;
+      window.__scalekitScrollTo?.(Math.max(0, top), { offset: 0, duration: 0, immediate: true });
+    };
+    window.addEventListener('hashchange', onHashChange);
+
     const onViewportChange = () => {
       if (canUseLenis()) startLenis();
       else stopLenis();
@@ -115,37 +161,34 @@ export default function SmoothScroll() {
       history.replaceState(null, '', id);
       // Wait one frame so the mobile menu can close and release scroll lock.
       requestAnimationFrame(() => {
-        window.__scalekitScrollTo?.(target);
+        const navHeight = document.querySelector<HTMLElement>('.site-nav')?.offsetHeight ?? 74;
+        const top = target.getBoundingClientRect().top + window.scrollY - navHeight;
+        window.__scalekitScrollTo?.(Math.max(0, top), { offset: 0 });
       });
     };
     document.addEventListener('click', onAnchorClick);
 
-    const prefersStatic = reduced();
-    const ctx = gsap.context(() => {
-      const reveals = gsap.utils.toArray<HTMLElement>('[data-reveal]');
-      if (prefersStatic) {
-        gsap.set(reveals, { clearProps: 'all', autoAlpha: 1, y: 0 });
-        return;
-      }
-      reveals.forEach((element) => {
-        gsap.fromTo(
-          element,
-          { y: 32, autoAlpha: 0 },
-          {
-            y: 0,
-            autoAlpha: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: element,
-              start: 'top 96%',
-              end: 'top 74%',
-              scrub: 0.5,
-              invalidateOnRefresh: true
+    // Reveals are CSS animations triggered by an observer. Content is visible
+    // by default, so a failed script or missing observer never hides it.
+    const reveals = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'));
+    if (reduced()) {
+      reveals.forEach((element) => element.classList.add('is-inview'));
+    }
+    let revealObserver: IntersectionObserver | null = null;
+    if ('IntersectionObserver' in window && reveals.length) {
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-inview');
+              revealObserver?.unobserve(entry.target);
             }
-          }
-        );
-      });
-    });
+          });
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
+      );
+      reveals.forEach((element) => revealObserver?.observe(element));
+    }
 
     const refresh = () => ScrollTrigger.refresh();
     let resizeTimer: number | undefined;
@@ -157,7 +200,6 @@ export default function SmoothScroll() {
     };
     const onLoad = () => {
       ScrollTrigger.refresh();
-      if (prefersStatic) gsap.set('[data-reveal]', { autoAlpha: 1, y: 0, clearProps: 'transform' });
     };
 
     const pendingImages = Array.from(document.images).filter((image) => !image.complete);
@@ -174,7 +216,13 @@ export default function SmoothScroll() {
 
     return () => {
       window.clearTimeout(resizeTimer);
+      initialHashTimers.forEach((timer) => window.clearTimeout(timer));
+      window.removeEventListener('wheel', markUserMoved);
+      window.removeEventListener('touchstart', markUserMoved);
+      window.removeEventListener('keydown', markUserMoved);
       window.removeEventListener('load', onLoad);
+      window.removeEventListener('load', handleInitialHash);
+      window.removeEventListener('hashchange', onHashChange);
       window.removeEventListener('resize', onViewportChange);
       window.removeEventListener('orientationchange', onResizeRefresh);
       reduceQuery.removeEventListener('change', onViewportChange);
@@ -183,8 +231,9 @@ export default function SmoothScroll() {
         image.removeEventListener('load', refresh);
         image.removeEventListener('error', refresh);
       });
+      revealObserver?.disconnect();
+      reveals.forEach((element) => element.classList.remove('is-inview'));
       delete window.__scalekitScrollTo;
-      ctx.revert();
       stopLenis();
       root.classList.remove('js-motion', 'js-still');
     };

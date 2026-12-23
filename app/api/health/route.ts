@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
-import { getDb } from '@/lib/db';
+import { dbGet, dbDialect } from '@/lib/db';
+import { emailConfig } from '@/lib/email';
+import { getGeminiModelChain } from '@/lib/data/settings';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -7,22 +9,30 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   let database = false;
   try {
-    getDb().prepare('SELECT 1').get();
+    await dbGet('SELECT 1 AS ok');
     database = true;
   } catch {
     database = false;
   }
 
+  const email = emailConfig();
+
   return NextResponse.json(
     {
       ok: true,
       database,
+      databaseEngine: dbDialect(),
       assistant: {
         llmConfigured: Boolean(
           process.env.GEMINI_API_KEY ||
             ((process.env.LLM_API_KEY || process.env.ARK_API_KEY) && process.env.LLM_MODEL)
         ),
-        fallback: 'studio knowledge engine'
+        geminiConfigured: Boolean(process.env.GEMINI_API_KEY),
+        geminiModels: process.env.GEMINI_API_KEY ? getGeminiModelChain() : [],
+        fallback: 'approved studio knowledge engine'
+      },
+      email: {
+        configured: email.configured
       },
       uptime: Math.round(process.uptime())
     },

@@ -12,6 +12,8 @@ export type ChatApiMessage = {
   content: string;
 };
 
+export type ChatProvider = 'gemini' | 'openai_compatible' | 'local' | 'guard';
+
 export type ChatApiReply = {
   reply: string;
   intent: string;
@@ -20,4 +22,8 @@ export type ChatApiReply = {
   suggestions: string[];
   cta?: ChatAction;
   handoff?: boolean;
+  provider?: ChatProvider;
+  model?: string | null;
+  fallbackReason?: string | null;
+  leadCaptured?: boolean;
 };

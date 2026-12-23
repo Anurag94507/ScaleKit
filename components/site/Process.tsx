@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { workflow } from '@/lib/content';
+import { faq, workflow } from '@/lib/content';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -41,7 +41,7 @@ export default function Process() {
           index === 0
             ? 1
             : Math.min(1, Math.max(0, (wp - (index * 0.25 - 0.14)) / 0.14));
-        step.style.opacity = String(0.34 + 0.66 * t);
+        step.style.opacity = String(0.58 + 0.42 * t);
         step.style.transform = `translate3d(0, ${((1 - t) * 20).toFixed(2)}px, 0)`;
         step.classList.toggle('is-current', index === activeIndex && wp > 0.004);
         step.classList.toggle('is-passed', index < activeIndex);
@@ -76,7 +76,7 @@ export default function Process() {
       <div className="container">
         <div className="section-top" data-reveal>
           <p className="eyebrow">
-            <span>05</span> The approach
+            <span>06</span> The approach
           </p>
           <p className="section-top-note">
             Clear thinking.
@@ -140,6 +140,30 @@ export default function Process() {
             touchpoint feel like it came from the same mind.
           </p>
           <span className="process-quote-label">The Scalekit principle</span>
+        </div>
+
+        <div className="faq" data-reveal>
+          <div className="faq-head">
+            <p className="eyebrow">
+              <span>Q</span> Questions we get
+            </p>
+            <h3 className="display faq-title">
+              The short
+              <br />
+              answers.
+            </h3>
+          </div>
+          <div className="faq-list">
+            {faq.map((item) => (
+              <details className="faq-item" key={item.question}>
+                <summary>
+                  <span>{item.question}</span>
+                  <span className="faq-mark" aria-hidden="true" />
+                </summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </div>
     </section>

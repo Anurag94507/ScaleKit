@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { createInquiry, checkRateLimit } from '@/lib/db';
+import { checkRateLimit } from '@/lib/db';
+import { createInquiry } from '@/lib/data/inquiries';
 import { cleanMultiline, cleanText, getClientIp, hashRateKey } from '@/lib/request';
 
 export const runtime = 'nodejs';
@@ -9,7 +10,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const limit = checkRateLimit('inquiry', hashRateKey(ip), 5, 60_000);
+  const limit = await checkRateLimit('inquiry', hashRateKey(ip), 5, 60_000);
 
   if (!limit.allowed) {
     return NextResponse.json(
@@ -29,6 +30,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
+  // Honeypot: real visitors never fill this hidden field.
+  if (typeof body.website === 'string' && body.website.trim()) {
+    return NextResponse.json({ error: 'Invalid submission.' }, { status: 400 });
+  }
+
   const name = cleanText(body.name, 80);
   const email = cleanText(body.email, 160).toLowerCase();
   const phoneRaw = cleanText(body.phone, 24);
@@ -38,6 +44,11 @@ export async function POST(request: Request) {
   const timeline = cleanText(body.timeline, 80);
   const message = cleanMultiline(body.message, 2500);
   const phone = phoneRaw ? phoneRaw.replace(/[^\d+]/g, '') : null;
+
+  const idempotencyKey =
+    request.headers.get('idempotency-key') ||
+    (typeof body.idempotencyKey === 'string' ? body.idempotencyKey : '') ||
+    (typeof body.submissionId === 'string' ? body.submissionId : '');
 
   if (name.length < 2) {
     return NextResponse.json({ error: 'Please share your name.' }, { status: 400 });
@@ -54,6 +65,9 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
+  if (service.length > 160 || budget.length > 80 || timeline.length > 80) {
+    return NextResponse.json({ error: 'One of the selected options is too long.' }, { status: 400 });
+  }
   if (message.length < 10) {
     return NextResponse.json(
       { error: 'Please add a little more detail about the project.' },
@@ -62,42 +76,38 @@ export async function POST(request: Request) {
   }
 
   try {
-    const result = createInquiry({
-      name,
-      email,
-      phone,
-      company: company || null,
-      service,
-      budget,
-      timeline,
-      message
-    });
-
-    // Create a lead record for the inquiry
-    try {
-      const { getDb } = await import('@/lib/db');
-      getDb()
-        .prepare(
-          `INSERT INTO leads (inquiry_id, source, status) VALUES (?, 'website', 'new')`
-        )
-        .run(result.id);
-    } catch {
-      // lead creation is non-critical
-    }
+    // The inquiry, lead and pending notifications are saved in one transaction
+    // BEFORE any email is attempted or any success response is returned.
+    const result = await createInquiry(
+      {
+        name,
+        email,
+        phone,
+        company: company || null,
+        service,
+        budget,
+        timeline,
+        message
+      },
+      { idempotencyKey: idempotencyKey || null, ipHash: hashRateKey(ip) }
+    );
 
     return NextResponse.json(
       {
         ok: true,
-        reference: result.reference,
-        message: 'Project brief received.'
+        reference: result.inquiry.reference,
+        duplicate: result.duplicate,
+        message: result.duplicate
+          ? 'This brief was already received.'
+          : 'Project brief received.'
       },
       {
-        status: 201,
+        status: result.duplicate ? 200 : 201,
         headers: { 'Cache-Control': 'no-store' }
       }
     );
   } catch (error) {
-    console.error('[inquiry] failed to store brief', error);
+    console.error('[inquiry] failed to store brief', error instanceof Error ? error.message : 'unknown');
     return NextResponse.json(
       { error: 'We could not store the brief. Please email hello@scalekit.studio.' },
       { status: 500 }

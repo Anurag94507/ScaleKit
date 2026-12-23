@@ -38,8 +38,8 @@ function SocialMockup() {
           <span>04</span>
         </div>
         <div className="sv-calendar-grid">
-          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day) => (
-            <span key={day}>{day}</span>
+          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => (
+            <span key={index}>{day}</span>
           ))}
         </div>
         <div className="sv-calendar-row">
@@ -84,8 +84,8 @@ function AdsMockup() {
           <svg viewBox="0 0 360 150" preserveAspectRatio="none">
             <defs>
               <linearGradient id="adsArea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#2444ED" stopOpacity=".22" />
-                <stop offset="100%" stopColor="#2444ED" stopOpacity="0" />
+                <stop offset="0%" stopColor="#303CE9" stopOpacity=".22" />
+                <stop offset="100%" stopColor="#303CE9" stopOpacity="0" />
               </linearGradient>
             </defs>
             <path
@@ -95,10 +95,10 @@ function AdsMockup() {
             <path
               d="M0,132 C36,120 45,126 70,106 C95,86 100,102 125,84 C150,66 180,80 200,60 C224,36 244,54 268,38 C300,18 328,30 360,12"
               fill="none"
-              stroke="#2444ED"
+              stroke="#303CE9"
               strokeWidth="2"
             />
-            <circle cx="360" cy="12" r="4" fill="#FF4D2E" />
+            <circle cx="360" cy="12" r="4" fill="#F13D32" />
           </svg>
           <div className="sv-chart-axis">
             <span>Cold</span>
@@ -357,10 +357,10 @@ function UxMockup() {
           <p>Make it clear. Make it felt.</p>
         </div>
         <div className="sv-ux-colors">
-          <span style={{ background: '#151513' }} />
-          <span style={{ background: '#2444ED' }} />
-          <span style={{ background: '#FF4D2E' }} />
-          <span style={{ background: '#F7F6F2' }} />
+          <span style={{ background: '#141414' }} />
+          <span style={{ background: '#303CE9' }} />
+          <span style={{ background: '#F13D32' }} />
+          <span style={{ background: '#F5F3EE' }} />
         </div>
         <div className="sv-ux-components">
           <span className="sv-ux-button">Primary ↗</span>

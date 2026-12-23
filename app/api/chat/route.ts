@@ -1,11 +1,16 @@
 import { NextResponse } from 'next/server';
+import { checkRateLimit, dbTransaction } from '@/lib/db';
 import {
-  checkRateLimit,
   ensureChatSession,
   recentChatMessages,
-  saveChatMessage
-} from '@/lib/db';
+  saveChatMessage,
+  updateChatSessionStatus,
+  getChatSessionDetail
+} from '@/lib/data/chat';
+import { seedKnowledgeBaseIfEmpty } from '@/lib/data/knowledge';
+import { createNotification } from '@/lib/notifications';
 import { generateChatReply } from '@/lib/chat/engine';
+import { captureConfirmation, maybeCaptureLead } from '@/lib/chat/lead-capture';
 import type { ChatLang } from '@/lib/chat/types';
 import { cleanText, getClientIp, hashRateKey } from '@/lib/request';
 
@@ -17,9 +22,9 @@ const SESSION_PATTERN = /^[a-zA-Z0-9-]{8,80}$/;
 
 export async function POST(request: Request) {
   const ip = getClientIp(request);
-  const limit = checkRateLimit('chat', hashRateKey(ip), 30, 60_000);
+  const ipLimit = await checkRateLimit('chat', hashRateKey(ip), 30, 60_000);
 
-  if (!limit.allowed) {
+  if (!ipLimit.allowed) {
     return NextResponse.json(
       {
         error:
@@ -53,24 +58,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Write a message first.' }, { status: 400 });
   }
 
+  // Per-session limit protects one conversation from abuse without blocking others.
+  const sessionLimit = await checkRateLimit('chat_session', hashRateKey(sessionId), 20, 60_000);
+  if (!sessionLimit.allowed) {
+    return NextResponse.json(
+      { error: 'This chat is sending messages too quickly. Please wait a minute.' },
+      { status: 429, headers: { 'Retry-After': '60' } }
+    );
+  }
+
   try {
-    // Auto-seed knowledge base if empty
-    const { getDb } = await import('@/lib/db');
-    const db = getDb();
-    const count = (db.prepare('SELECT COUNT(*) as c FROM knowledge_documents').get() as { c: number }).c;
-    if (count === 0) {
-      try {
-        const { seedKnowledgeBase } = await import('@/lib/chat/seed-knowledge');
-        seedKnowledgeBase();
-      } catch {
-        // ignore
-      }
-    }
+    await seedKnowledgeBaseIfEmpty();
 
-    ensureChatSession(sessionId, selectedLang);
-    const history = recentChatMessages(sessionId, 8);
+    const existingDetail = await getChatSessionDetail(sessionId);
+    const previousStatus = existingDetail?.session.status || 'open';
 
-    saveChatMessage({
+    await ensureChatSession(sessionId, selectedLang);
+    // History is scoped strictly to this session id.
+    const history = await recentChatMessages(sessionId, 8);
+
+    await saveChatMessage({
       sessionId,
       role: 'user',
       content: text,
@@ -83,20 +90,84 @@ export async function POST(request: Request) {
       selectedLang
     });
 
-    saveChatMessage({
+    let replyText = result.reply;
+
+    // Consent-based lead capture (only after explicit consent + contact details).
+    let leadCaptured = false;
+    try {
+      const leadResult = await maybeCaptureLead({
+        sessionId,
+        userText: text,
+        recentUserMessages: history
+          .filter((message) => message.role === 'user')
+          .slice(-3)
+          .map((message) => message.content),
+        intent: result.intent,
+        lang: result.lang
+      });
+      if (leadResult?.captured) {
+        leadCaptured = true;
+        replyText = `${replyText}${captureConfirmation(result.lang)}`;
+      }
+    } catch (error) {
+      console.error('[chat] lead capture skipped', error instanceof Error ? error.message : 'unknown');
+    }
+
+    // Human handoff: mark the session and notify the admin notification centre.
+    if (result.handoff && previousStatus !== 'handoff') {
+      try {
+        await dbTransaction(async (q) => {
+          await createNotification(q, {
+            type: 'chat_handoff',
+            title: 'Chat visitor asked for a human',
+            body: `Session ${sessionId} requested human follow-up. Review the conversation in Chatbot conversations.`,
+            link: `/admin/chat?session=${encodeURIComponent(sessionId)}`,
+            audience: 'admin'
+          });
+        });
+      } catch (error) {
+        console.error('[chat] handoff notification failed', error instanceof Error ? error.message : 'unknown');
+      }
+    }
+    if (result.handoff) {
+      await updateChatSessionStatus(sessionId, 'handoff');
+    }
+
+    await saveChatMessage({
       sessionId,
       role: 'assistant',
-      content: result.reply,
+      content: replyText,
       intent: result.intent,
       engine: result.engine,
+      provider: result.provider ?? null,
+      providerModel: result.model ?? null,
+      providerStatus: result.engine === 'llm' ? 200 : null,
+      fallbackReason: result.fallbackReason ?? null,
+      latencyMs: null,
       lang: result.lang
     });
 
-    return NextResponse.json(result, {
-      headers: { 'Cache-Control': 'no-store' }
-    });
+    if (result.intent) {
+      await dbTransaction(async (q) => {
+        await q.run('UPDATE chat_sessions SET last_intent = ? WHERE id = ?', [result.intent, sessionId]);
+      });
+    }
+
+    return NextResponse.json(
+      {
+        reply: replyText,
+        intent: result.intent,
+        lang: result.lang,
+        engine: result.engine,
+        suggestions: result.suggestions,
+        cta: result.cta,
+        handoff: Boolean(result.handoff),
+        leadCaptured
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   } catch (error) {
-    console.error('[chat] failed', error);
+    console.error('[chat] failed', error instanceof Error ? error.message : 'unknown');
     return NextResponse.json(
       {
         error:

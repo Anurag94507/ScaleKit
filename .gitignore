@@ -11,3 +11,13 @@ data/*.db-wal
 .DS_Store
 next-env.d.ts
 tsconfig.tsbuildinfo
+
+data/backups/
+
+# Static deployment build output and archives
+infinityfree-deploy/
+scalekit-infinityfree-*.zip
+static-site/.next/
+static-site/out/
+static-site/next-env.d.ts
+static-site/tsconfig.tsbuildinfo

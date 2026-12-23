@@ -53,6 +53,7 @@ export default function Footer() {
                 <a href="#contact">Project brief ↗</a>
               )}
               <span className="footer-location">India · Working worldwide</span>
+              <a href="/privacy">Privacy notice</a>
             </div>
           </div>
         </div>

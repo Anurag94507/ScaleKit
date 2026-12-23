@@ -210,7 +210,7 @@
   overflow: hidden;
   background:
     radial-gradient(circle at 72% 45%, rgba(84, 111, 255, 0.55), transparent 35%),
-    linear-gradient(140deg, #1b36d1 0%, #2444ed 55%, #152898 100%);
+    linear-gradient(140deg, #303CE9 0%, #303CE9 55%, #1b2590 100%);
   isolation: isolate;
 }
 
@@ -279,7 +279,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: rgba(247, 246, 242, 0.52);
+  color: rgba(245, 243, 238, 0.52);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.09em;
@@ -321,7 +321,7 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  color: rgba(247, 246, 242, 0.64);
+  color: rgba(245, 243, 238, 0.64);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -346,7 +346,7 @@
 .journey-intro-copy {
   max-width: 40ch;
   margin-top: 27px;
-  color: rgba(247, 246, 242, 0.64);
+  color: rgba(245, 243, 238, 0.64);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -373,7 +373,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: rgba(247, 246, 242, 0.64);
+  color: rgba(245, 243, 238, 0.64);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -396,7 +396,7 @@
 .journey-chapter > p:last-of-type {
   max-width: 38ch;
   margin-top: 21px;
-  color: rgba(247, 246, 242, 0.67);
+  color: rgba(245, 243, 238, 0.67);
   font-size: 12px;
   line-height: 1.7;
 }
@@ -405,7 +405,7 @@
   width: 100%;
   height: 1px;
   margin-top: 25px;
-  background: rgba(247, 246, 242, 0.19);
+  background: rgba(245, 243, 238, 0.19);
 }
 
 .journey-chapter-rule span {
@@ -433,7 +433,7 @@
   padding: 2px;
   border: 0;
   background: transparent;
-  color: rgba(247, 246, 242, 0.38);
+  color: rgba(245, 243, 238, 0.38);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -464,7 +464,7 @@
   top: 20%;
   bottom: 20%;
   width: 1px;
-  background: rgba(247, 246, 242, 0.16);
+  background: rgba(245, 243, 238, 0.16);
 }
 
 .journey-progress span {
@@ -484,7 +484,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: rgba(247, 246, 242, 0.5);
+  color: rgba(245, 243, 238, 0.5);
   font-size: 9px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -495,7 +495,7 @@
   display: block;
   width: 1px;
   height: 20px;
-  background: rgba(247, 246, 242, 0.4);
+  background: rgba(245, 243, 238, 0.4);
 }
 
 .journey-portal {
@@ -588,7 +588,7 @@
 }
 
 .journey-static-grid span {
-  color: rgba(247, 246, 242, 0.55);
+  color: rgba(245, 243, 238, 0.55);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.13em;
@@ -605,7 +605,7 @@
 
 .journey-static-grid p {
   margin-top: 12px;
-  color: rgba(247, 246, 242, 0.62);
+  color: rgba(245, 243, 238, 0.62);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -678,7 +678,7 @@
 
 .services-pin {
   position: relative;
-  height: calc(100svh + 480vh);
+  height: calc(100svh + 320vh);
 }
 
 .services-sticky {
@@ -699,7 +699,7 @@
   gap: 38px;
   align-items: center;
   padding: 25px var(--gutter);
-  color: var(--stage-muted, rgba(21, 21, 19, 0.6));
+  color: var(--stage-muted, rgba(20, 20, 20, 0.6));
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -717,7 +717,7 @@
 }
 
 .services-stage-count i {
-  color: var(--stage-muted, rgba(21, 21, 19, 0.3));
+  color: var(--stage-muted, rgba(20, 20, 20, 0.3));
   font-style: normal;
 }
 
@@ -909,7 +909,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 20px var(--gutter);
-  color: var(--stage-muted, rgba(21, 21, 19, 0.55));
+  color: var(--stage-muted, rgba(20, 20, 20, 0.55));
   pointer-events: none;
   transition: color 350ms ease;
 }
@@ -947,7 +947,7 @@
 
 .service-mobile-card {
   padding: clamp(35px, 8vw, 64px) clamp(20px, 5vw, 50px);
-  border-top: 1px solid rgba(21, 21, 19, 0.18);
+  border-top: 1px solid rgba(20, 20, 20, 0.18);
 }
 
 .service-mobile-card .service-copy {
@@ -975,7 +975,7 @@
   position: absolute;
   overflow: hidden;
   background: var(--ivory);
-  border: 1px solid rgba(21, 21, 19, 0.12);
+  border: 1px solid rgba(20, 20, 20, 0.12);
   border-radius: 28px;
   box-shadow: 0 35px 80px rgba(17, 27, 101, 0.23);
 }
@@ -1005,7 +1005,7 @@
 
 .sv-mini-pill {
   padding: 5px 9px;
-  border: 1px solid rgba(21, 21, 19, 0.16);
+  border: 1px solid rgba(20, 20, 20, 0.16);
   border-radius: 100px;
   font-size: 7px;
   font-weight: 700;
@@ -1068,7 +1068,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 45%, rgba(21, 21, 19, 0.6));
+  background: linear-gradient(180deg, transparent 45%, rgba(20, 20, 20, 0.6));
 }
 
 .sv-image-word {
@@ -1111,7 +1111,7 @@
   width: 242px;
   padding: 17px;
   background: var(--paper);
-  border: 1px solid rgba(21, 21, 19, 0.13);
+  border: 1px solid rgba(20, 20, 20, 0.13);
   border-radius: 12px;
   box-shadow: 0 24px 50px rgba(12, 22, 100, 0.18);
   transform: rotate(4deg);
@@ -1134,7 +1134,7 @@
   gap: 7px;
   margin-top: 17px;
   padding-block: 7px;
-  border-block: 1px solid rgba(21, 21, 19, 0.09);
+  border-block: 1px solid rgba(20, 20, 20, 0.09);
   color: var(--muted);
   font-size: 6px;
   font-weight: 700;
@@ -1147,7 +1147,7 @@
   align-items: center;
   gap: 8px;
   padding-block: 8px;
-  border-bottom: 1px solid rgba(21, 21, 19, 0.08);
+  border-bottom: 1px solid rgba(20, 20, 20, 0.08);
   font-size: 7px;
 }
 
@@ -1219,7 +1219,7 @@
   align-items: center;
   gap: 5px;
   padding: 6px 9px;
-  border: 1px solid rgba(21, 21, 19, 0.13);
+  border: 1px solid rgba(20, 20, 20, 0.13);
   border-radius: 100px;
   font-size: 7px;
   font-weight: 700;
@@ -1237,7 +1237,7 @@
   gap: 18px;
   margin-top: 25px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(21, 21, 19, 0.12);
+  border-bottom: 1px solid rgba(20, 20, 20, 0.12);
   color: var(--muted);
   font-size: 8px;
   font-weight: 600;
@@ -1278,7 +1278,7 @@
 }
 
 .sv-chart-axis {
-  color: rgba(21, 21, 19, 0.4);
+  color: rgba(20, 20, 20, 0.4);
 }
 
 .sv-dashboard-feet {
@@ -1293,7 +1293,7 @@
   flex-direction: column;
   gap: 5px;
   padding: 11px;
-  border: 1px solid rgba(21, 21, 19, 0.1);
+  border: 1px solid rgba(20, 20, 20, 0.1);
   border-radius: 7px;
 }
 
@@ -1316,7 +1316,7 @@
   gap: 7px;
   padding: 12px 14px;
   background: var(--ivory);
-  border: 1px solid rgba(21, 21, 19, 0.12);
+  border: 1px solid rgba(20, 20, 20, 0.12);
   border-radius: 7px;
   box-shadow: 0 15px 30px rgba(95, 26, 10, 0.18);
   font-size: 8px;
@@ -1340,7 +1340,7 @@
   width: min(100%, 470px);
   padding: 25px;
   background: var(--paper);
-  border: 1px solid rgba(21, 21, 19, 0.13);
+  border: 1px solid rgba(20, 20, 20, 0.13);
   border-radius: 12px;
   margin-inline: auto;
   box-shadow: 0 28px 60px rgba(35, 32, 23, 0.1);
@@ -1538,7 +1538,7 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  background: rgba(247, 246, 242, 0.9);
+  background: rgba(245, 243, 238, 0.9);
   border-radius: 50%;
   transform: translate(-50%, -50%);
 }
@@ -1557,7 +1557,7 @@
   bottom: 17px;
   left: 17px;
   height: 2px;
-  background: rgba(247, 246, 242, 0.34);
+  background: rgba(245, 243, 238, 0.34);
 }
 
 .sv-reel-progress i {
@@ -1571,7 +1571,7 @@
   position: absolute;
   right: 0;
   bottom: 0;
-  color: rgba(247, 246, 242, 0.54);
+  color: rgba(245, 243, 238, 0.54);
   font-size: 7px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -1587,7 +1587,7 @@
 .sv-browser {
   overflow: hidden;
   background: var(--paper);
-  border: 1px solid rgba(21, 21, 19, 0.13);
+  border: 1px solid rgba(20, 20, 20, 0.13);
   border-radius: 12px;
   box-shadow: 0 30px 60px rgba(24, 33, 100, 0.12);
 }
@@ -1620,7 +1620,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 13px 17px;
-  border-bottom: 1px solid rgba(21, 21, 19, 0.08);
+  border-bottom: 1px solid rgba(20, 20, 20, 0.08);
 }
 
 .sv-store-head strong {
@@ -1658,7 +1658,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(21, 21, 19, 0.68) 0%, rgba(21, 21, 19, 0.12) 65%);
+  background: linear-gradient(90deg, rgba(20, 20, 20, 0.68) 0%, rgba(20, 20, 20, 0.12) 65%);
 }
 
 .sv-store-copy {
@@ -1708,7 +1708,7 @@
 .sv-browser-caption {
   display: block;
   margin-top: 15px;
-  color: rgba(21, 21, 19, 0.52);
+  color: rgba(20, 20, 20, 0.52);
   font-size: 7px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -1728,9 +1728,9 @@
   width: 100%;
   min-height: 390px;
   background: var(--ink);
-  border: 1px solid rgba(21, 21, 19, 0.2);
+  border: 1px solid rgba(20, 20, 20, 0.2);
   border-radius: 13px;
-  box-shadow: 0 30px 60px rgba(21, 21, 19, 0.18);
+  box-shadow: 0 30px 60px rgba(20, 20, 20, 0.18);
 }
 
 .sv-app-side {
@@ -1740,7 +1740,7 @@
   gap: 16px;
   width: 44px;
   padding: 19px 0;
-  border-right: 1px solid rgba(247, 246, 242, 0.09);
+  border-right: 1px solid rgba(245, 243, 238, 0.09);
 }
 
 .sv-app-mark {
@@ -1759,7 +1759,7 @@
 .sv-app-side i {
   width: 10px;
   height: 10px;
-  border: 1px solid rgba(247, 246, 242, 0.26);
+  border: 1px solid rgba(245, 243, 238, 0.26);
   border-radius: 3px;
 }
 
@@ -1770,7 +1770,7 @@
 
 .sv-app-side-foot {
   margin-top: auto;
-  color: rgba(247, 246, 242, 0.35);
+  color: rgba(245, 243, 238, 0.35);
   font-size: 7px;
   font-weight: 700;
 }
@@ -1794,7 +1794,7 @@
 }
 
 .sv-app-head .sv-micro {
-  color: rgba(247, 246, 242, 0.42);
+  color: rgba(245, 243, 238, 0.42);
 }
 
 .sv-app-head strong {
@@ -1833,7 +1833,7 @@
 }
 
 .sv-app-cards span {
-  color: rgba(247, 246, 242, 0.42);
+  color: rgba(245, 243, 238, 0.42);
   font-size: 6px;
 }
 
@@ -1850,13 +1850,13 @@
 }
 
 .sv-app-card--accent span {
-  color: rgba(247, 246, 242, 0.6);
+  color: rgba(245, 243, 238, 0.6);
 }
 
 .sv-app-bar {
   display: block;
   height: 2px;
-  background: rgba(247, 246, 242, 0.13);
+  background: rgba(245, 243, 238, 0.13);
 }
 
 .sv-app-bar b {
@@ -1867,7 +1867,7 @@
 }
 
 .sv-app-card--accent .sv-app-bar {
-  background: rgba(247, 246, 242, 0.24);
+  background: rgba(245, 243, 238, 0.24);
 }
 
 .sv-app-card--accent .sv-app-bar b {
@@ -1876,7 +1876,7 @@
 
 .sv-app-table {
   margin-top: 22px;
-  border-top: 1px solid rgba(247, 246, 242, 0.1);
+  border-top: 1px solid rgba(245, 243, 238, 0.1);
 }
 
 .sv-app-row {
@@ -1884,13 +1884,13 @@
   grid-template-columns: 1.4fr 0.5fr 0.7fr;
   gap: 8px;
   padding: 11px 2px;
-  border-bottom: 1px solid rgba(247, 246, 242, 0.08);
-  color: rgba(247, 246, 242, 0.78);
+  border-bottom: 1px solid rgba(245, 243, 238, 0.08);
+  color: rgba(245, 243, 238, 0.78);
   font-size: 7px;
 }
 
 .sv-app-row--head {
-  color: rgba(247, 246, 242, 0.32);
+  color: rgba(245, 243, 238, 0.32);
   font-size: 6px;
   text-transform: uppercase;
 }
@@ -1962,7 +1962,7 @@
   width: 123px;
   height: 123px;
   margin-top: 25px;
-  border: 1px solid rgba(247, 246, 242, 0.24);
+  border: 1px solid rgba(245, 243, 238, 0.24);
   border-radius: 50%;
 }
 
@@ -1971,7 +1971,7 @@
   content: '';
   position: absolute;
   inset: 19px;
-  border: 1px solid rgba(247, 246, 242, 0.16);
+  border: 1px solid rgba(245, 243, 238, 0.16);
   border-radius: 50%;
 }
 
@@ -2003,7 +2003,7 @@
   flex-direction: column;
   gap: 3px;
   padding-top: 8px;
-  border-top: 1px solid rgba(247, 246, 242, 0.17);
+  border-top: 1px solid rgba(245, 243, 238, 0.17);
 }
 
 .sv-mobile-stats span {
@@ -2028,7 +2028,7 @@
   align-items: center;
   gap: 7px;
   padding: 10px;
-  background: rgba(247, 246, 242, 0.1);
+  background: rgba(245, 243, 238, 0.1);
   border-radius: 6px;
   font-size: 7px;
 }
@@ -2056,7 +2056,7 @@
   position: absolute;
   right: 0;
   bottom: 0;
-  color: rgba(21, 21, 19, 0.52);
+  color: rgba(20, 20, 20, 0.52);
   font-size: 7px;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -2074,7 +2074,7 @@
   max-width: 410px;
   padding: 22px;
   background: var(--ivory);
-  border: 1px solid rgba(21, 21, 19, 0.12);
+  border: 1px solid rgba(20, 20, 20, 0.12);
   box-shadow: 0 25px 50px rgba(50, 47, 37, 0.1);
 }
 
@@ -2091,7 +2091,7 @@
 .sv-ux-type {
   margin-top: 25px;
   padding-bottom: 20px;
-  border-bottom: 1px solid rgba(21, 21, 19, 0.1);
+  border-bottom: 1px solid rgba(20, 20, 20, 0.1);
 }
 
 .sv-ux-type span {
@@ -2129,7 +2129,7 @@
 .sv-ux-colors span {
   flex: 1;
   height: 36px;
-  border: 1px solid rgba(21, 21, 19, 0.06);
+  border: 1px solid rgba(20, 20, 20, 0.06);
 }
 
 .sv-ux-components {

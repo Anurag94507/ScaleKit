@@ -1,110 +1,100 @@
 import { NextResponse } from 'next/server';
-import { validateAdminSession, ADMIN_SESSION_COOKIE } from '@/lib/admin-auth';
-import { getDb } from '@/lib/db';
+import { requireAdminRequest } from '@/lib/auth/admin';
+import { getLeadDetail, listAdminAssignees, getLeadSources, listLeads, updateLead } from '@/lib/data/leads';
+import { readJsonBody } from '@/lib/http';
+import { logAudit } from '@/lib/audit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-function getSessionId(request: Request): string {
-  const cookieHeader = request.headers.get('cookie') || '';
-  const match = cookieHeader.match(new RegExp(`${ADMIN_SESSION_COOKIE}=([^;]+)`));
-  return match ? match[1] : '';
-}
-
 export async function GET(request: Request) {
-  const sessionId = getSessionId(request);
-  const { valid, adminId } = validateAdminSession(sessionId);
+  const guard = await requireAdminRequest(request);
+  if (!guard.ok) return guard.response;
 
-  if (!valid) {
-    return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+  const url = new URL(request.url);
+  const idParam = url.searchParams.get('id');
+  if (idParam) {
+    const id = Number(idParam);
+    if (!Number.isFinite(id) || id <= 0) {
+      return NextResponse.json({ error: 'Invalid lead ID.' }, { status: 400 });
+    }
+    const detail = await getLeadDetail(id);
+    if (!detail) return NextResponse.json({ error: 'Lead not found.' }, { status: 404 });
+    const assignees = await listAdminAssignees();
+    return NextResponse.json({ ...detail, assignees }, { headers: { 'Cache-Control': 'no-store' } });
   }
 
-  const db = getDb();
-
-  // Get leads with inquiry data
-  const leads = db
-    .prepare(
-      `SELECT l.*, i.name, i.email, i.phone, i.company, i.service, i.budget, i.timeline, i.message, i.reference, i.created_at as inquiry_created
-       FROM leads l
-       LEFT JOIN inquiries i ON l.inquiry_id = i.id
-       ORDER BY l.created_at DESC
-       LIMIT 100`
-    )
-    .all();
-
-  // Get inquiries without leads
-  const unlinkedInquiries = db
-    .prepare(
-      `SELECT i.* FROM inquiries i
-       LEFT JOIN leads l ON l.inquiry_id = i.id
-       WHERE l.id IS NULL
-       ORDER BY i.created_at DESC`
-    )
-    .all();
-
-  // Stats
-  const stats = {
-    totalInquiries: (db.prepare('SELECT COUNT(*) as c FROM inquiries').get() as { c: number }).c,
-    totalLeads: (db.prepare('SELECT COUNT(*) as c FROM leads').get() as { c: number }).c,
-    newLeads: (db.prepare("SELECT COUNT(*) as c FROM leads WHERE status = 'new'").get() as { c: number }).c,
-    wonLeads: (db.prepare("SELECT COUNT(*) as c FROM leads WHERE status = 'won'").get() as { c: number }).c
+  const params = {
+    search: url.searchParams.get('search') || '',
+    status: url.searchParams.get('status') || '',
+    source: url.searchParams.get('source') || '',
+    followUp: url.searchParams.get('followUp') || '',
+    sort: url.searchParams.get('sort') || 'created_at',
+    order: url.searchParams.get('order') || 'desc',
+    page: Number(url.searchParams.get('page') || 1),
+    pageSize: Number(url.searchParams.get('pageSize') || 20)
   };
-
-  return NextResponse.json({ leads, unlinkedInquiries, stats, adminId });
+  const [list, sources] = await Promise.all([listLeads(params), getLeadSources()]);
+  return NextResponse.json({ ...list, sources }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function PATCH(request: Request) {
-  const sessionId = getSessionId(request);
-  const { valid } = validateAdminSession(sessionId);
+  const guard = await requireAdminRequest(request, { mutate: true });
+  if (!guard.ok) return guard.response;
 
-  if (!valid) {
-    return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
-  }
+  const parsed = await readJsonBody(request, 10_000);
+  if (!parsed.ok) return parsed.response;
+  const body = parsed.body;
 
-  let body: Record<string, unknown>;
-  try {
-    const raw = await request.text();
-    if (raw.length > 5_000) {
-      return NextResponse.json({ error: 'Request too large.' }, { status: 413 });
-    }
-    body = JSON.parse(raw) as Record<string, unknown>;
-  } catch {
-    return NextResponse.json({ error: 'Invalid request.' }, { status: 400 });
-  }
-
-  const leadId = Number(body.leadId);
-  const status = typeof body.status === 'string' ? body.status : null;
-  const notes = typeof body.notes === 'string' ? body.notes : null;
-  const assignedTo = typeof body.assignedTo === 'string' ? body.assignedTo : null;
-
-  if (!leadId || isNaN(leadId)) {
+  const id = Number(body.id ?? body.leadId);
+  if (!Number.isFinite(id) || id <= 0) {
     return NextResponse.json({ error: 'Invalid lead ID.' }, { status: 400 });
   }
 
-  const db = getDb();
-  const updates: string[] = [];
-  const params: Record<string, unknown> = { id: leadId };
+  const result = await updateLead({
+    id,
+    status: body.status === undefined ? undefined : String(body.status),
+    followUpDate:
+      body.followUpDate === undefined && body.follow_up_date === undefined
+        ? undefined
+        : (body.followUpDate ?? body.follow_up_date) === null
+          ? null
+          : String(body.followUpDate ?? body.follow_up_date),
+    followUpNote:
+      body.followUpNote === undefined && body.follow_up_note === undefined
+        ? undefined
+        : (body.followUpNote ?? body.follow_up_note) === null
+          ? null
+          : String(body.followUpNote ?? body.follow_up_note),
+    assignedTo:
+      body.assignedTo === undefined && body.assigned_to === undefined
+        ? undefined
+        : (body.assignedTo ?? body.assigned_to) === null
+          ? null
+          : String(body.assignedTo ?? body.assigned_to),
+    noteBody: body.note === undefined ? undefined : body.note === null ? '' : String(body.note),
+    actor: guard.admin
+  });
 
-  if (status) {
-    updates.push('status = @status');
-    params.status = status;
+  if (!result.ok) {
+    const status = result.error === 'Lead not found.' ? 404 : 400;
+    return NextResponse.json({ error: result.error }, { status });
   }
-  if (notes !== null) {
-    updates.push('notes = @notes');
-    params.notes = notes;
-  }
-  if (assignedTo !== null) {
-    updates.push('assigned_to = @assignedTo');
-    params.assignedTo = assignedTo;
-  }
 
-  if (updates.length === 0) {
-    return NextResponse.json({ error: 'No updates provided.' }, { status: 400 });
-  }
+  await logAudit({
+    admin: guard.admin,
+    action: 'lead.updated',
+    resource: 'lead',
+    resourceId: id,
+    details: {
+      status: body.status,
+      followUpDate: body.followUpDate ?? body.follow_up_date,
+      followUpNote: body.followUpNote ?? body.follow_up_note,
+      assignedTo: body.assignedTo ?? body.assigned_to,
+      noteAdded: typeof body.note === 'string' && body.note.trim().length > 0
+    },
+    request
+  });
 
-  updates.push("updated_at = datetime('now')");
-
-  db.prepare(`UPDATE leads SET ${updates.join(', ')} WHERE id = @id`).run(params);
-
-  return NextResponse.json({ ok: true, message: 'Lead updated.' });
+  return NextResponse.json({ ok: true, detail: result.detail });
 }

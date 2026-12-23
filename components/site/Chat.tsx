@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { apiUrl } from '@/lib/api-base';
 import type { ChatAction, ChatLang } from '@/lib/chat/types';
 
 type Message = {
@@ -164,6 +165,27 @@ export default function Chat() {
     };
   }, [open]);
 
+  // Keep the panel inside the visible area when a mobile keyboard opens.
+  useEffect(() => {
+    if (!open) return;
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const root = document.documentElement;
+    const update = () => {
+      root.style.setProperty('--chat-vvh', `${Math.round(viewport.height)}px`);
+      root.style.setProperty('--chat-vvtop', `${Math.round(viewport.offsetTop)}px`);
+    };
+    update();
+    viewport.addEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    return () => {
+      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('scroll', update);
+      root.style.removeProperty('--chat-vvh');
+      root.style.removeProperty('--chat-vvtop');
+    };
+  }, [open]);
+
   function changeLang(next: ChatLang) {
     setLang(next);
     setSuggestions(suggestionsByLang[next]);
@@ -191,8 +213,9 @@ export default function Chat() {
         localStorage.setItem('scalekit-chat-session', sessionRef.current);
       }
 
-      const response = await fetch('/api/chat', {
+      const response = await fetch(apiUrl('/api/chat'), {
         method: 'POST',
+        credentials: 'omit',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sessionId: sessionRef.current,
