@@ -15,6 +15,10 @@
  */
 export const PUBLIC_API_PATHS = ['/api/inquiry', '/api/chat', '/api/consultations', '/api/health'];
 
+// Known production frontend origin. Always allowed so a missing runtime
+// environment value cannot lock the deployed site out of its own API.
+const DEFAULT_PUBLIC_ORIGINS = ['https://scalekit.pages.dev'];
+
 function normalise(value: string): string | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
@@ -32,7 +36,7 @@ export function allowedOrigins(): string[] {
     .join(',')
     .split(',');
   const origins = raw.map(normalise).filter((value): value is string => Boolean(value));
-  return Array.from(new Set(origins));
+  return Array.from(new Set([...DEFAULT_PUBLIC_ORIGINS, ...origins]));
 }
 
 export function isPublicApi(pathname: string): boolean {
@@ -67,7 +71,7 @@ export function corsHeadersFor(request: Request): Record<string, string> {
     'Access-Control-Allow-Headers': 'Content-Type, Idempotency-Key',
     'Access-Control-Max-Age': '600'
   };
-  if (origin && allowedOrigins().includes(origin)) {
+  if (origin && originAllowed(request)) {
     headers['Access-Control-Allow-Origin'] = origin;
   }
   return headers;
