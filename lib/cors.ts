@@ -7,6 +7,11 @@
  * Allowed origins come from PUBLIC_SITE_ORIGINS (comma separated), with
  * NEXT_PUBLIC_SITE_URL as a fallback. With no configured origin the API keeps
  * strict same-origin behaviour.
+ *
+ * This module is used from Node.js route handlers (not Edge middleware) so the
+ * allow-list is read from the runtime environment on every request. Edge
+ * middleware inlines process.env at build time, which breaks Docker builds
+ * where PUBLIC_SITE_ORIGINS is only set at runtime.
  */
 export const PUBLIC_API_PATHS = ['/api/inquiry', '/api/chat', '/api/consultations', '/api/health'];
 
@@ -66,4 +71,41 @@ export function corsHeadersFor(request: Request): Record<string, string> {
     headers['Access-Control-Allow-Origin'] = origin;
   }
   return headers;
+}
+
+/** Preflight reply for a public endpoint. */
+export function publicPreflight(request: Request): Response {
+  return new Response(null, { status: 204, headers: corsHeadersFor(request) });
+}
+
+/** JSON error reply with the CORS headers for the request. */
+function withHeaders(request: Request, body: unknown, status: number, extra: Record<string, string> = {}) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type': 'application/json',
+      ...corsHeadersFor(request),
+      ...extra
+    }
+  });
+}
+
+/**
+ * Wrap a public route handler with runtime CORS checks.
+ * - OPTIONS -> 204 preflight with allow-list headers
+ * - disallowed browser origins -> 403
+ * - every other response gets the CORS headers for an allowed origin
+ */
+export function withPublicCors(handler: (request: Request) => Promise<Response>) {
+  return async function corsWrappedHandler(request: Request): Promise<Response> {
+    if (request.method === 'OPTIONS') return publicPreflight(request);
+    if (!originAllowed(request)) {
+      return withHeaders(request, { error: 'Origin not allowed.' }, 403, { 'Cache-Control': 'no-store' });
+    }
+    const response = await handler(request);
+    for (const [key, value] of Object.entries(corsHeadersFor(request))) {
+      response.headers.set(key, value);
+    }
+    return response;
+  };
 }

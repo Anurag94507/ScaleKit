@@ -13,6 +13,7 @@ import { generateChatReply } from '@/lib/chat/engine';
 import { captureConfirmation, maybeCaptureLead } from '@/lib/chat/lead-capture';
 import type { ChatLang } from '@/lib/chat/types';
 import { cleanText, getClientIp, hashRateKey } from '@/lib/request';
+import { publicPreflight, withPublicCors } from '@/lib/cors';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,7 @@ export const dynamic = 'force-dynamic';
 const LANGS: ChatLang[] = ['en', 'hi', 'hinglish'];
 const SESSION_PATTERN = /^[a-zA-Z0-9-]{8,80}$/;
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const ip = getClientIp(request);
   const ipLimit = await checkRateLimit('chat', hashRateKey(ip), 30, 60_000);
 
@@ -177,3 +178,6 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export const POST = withPublicCors(handlePost);
+export const OPTIONS = publicPreflight;

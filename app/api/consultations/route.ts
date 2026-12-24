@@ -2,13 +2,14 @@ import { NextResponse } from 'next/server';
 import { checkRateLimit } from '@/lib/db';
 import { createConsultation } from '@/lib/data/resources';
 import { cleanText, getClientIp, hashRateKey } from '@/lib/request';
+import { publicPreflight, withPublicCors } from '@/lib/cors';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export async function POST(request: Request) {
+async function handlePost(request: Request) {
   const ip = getClientIp(request);
   const limit = await checkRateLimit('consultation', hashRateKey(ip), 5, 60_000);
 
@@ -69,3 +70,6 @@ export async function POST(request: Request) {
     );
   }
 }
+
+export const POST = withPublicCors(handlePost);
+export const OPTIONS = publicPreflight;

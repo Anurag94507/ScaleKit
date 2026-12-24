@@ -2,11 +2,12 @@ import { NextResponse } from 'next/server';
 import { dbGet, dbDialect } from '@/lib/db';
 import { emailConfig } from '@/lib/email';
 import { getGeminiModelChain } from '@/lib/data/settings';
+import { publicPreflight, withPublicCors } from '@/lib/cors';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function handleGet() {
   let database = false;
   try {
     await dbGet('SELECT 1 AS ok');
@@ -39,3 +40,6 @@ export async function GET() {
     { headers: { 'Cache-Control': 'no-store' } }
   );
 }
+
+export const GET = withPublicCors(handleGet);
+export const OPTIONS = publicPreflight;
