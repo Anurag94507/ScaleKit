@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Manrope, Plus_Jakarta_Sans } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import './sections.css';
 import './work-contact.css';
@@ -9,17 +9,28 @@ import './upgrade.css';
 import './experience.css';
 import SmoothScroll from '@/components/motion/SmoothScroll';
 
-const displayFont = Plus_Jakarta_Sans({
-  subsets: ['latin'],
+// Font files are stored in public/fonts (SIL Open Font License, see the
+// license files there). No network request is needed to build the app.
+const displayFont = localFont({
+  src: [
+    { path: '../public/fonts/plus-jakarta-sans-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: '../public/fonts/plus-jakarta-sans-latin-600-normal.woff2', weight: '600', style: 'normal' },
+    { path: '../public/fonts/plus-jakarta-sans-latin-700-normal.woff2', weight: '700', style: 'normal' },
+    { path: '../public/fonts/plus-jakarta-sans-latin-800-normal.woff2', weight: '800', style: 'normal' }
+  ],
   display: 'swap',
-  weight: ['500', '600', '700', '800'],
   variable: '--font-display'
 });
 
-const bodyFont = Manrope({
-  subsets: ['latin'],
+const bodyFont = localFont({
+  src: [
+    { path: '../public/fonts/manrope-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../public/fonts/manrope-latin-500-normal.woff2', weight: '500', style: 'normal' },
+    { path: '../public/fonts/manrope-latin-600-normal.woff2', weight: '600', style: 'normal' },
+    { path: '../public/fonts/manrope-latin-700-normal.woff2', weight: '700', style: 'normal' },
+    { path: '../public/fonts/manrope-latin-800-normal.woff2', weight: '800', style: 'normal' }
+  ],
   display: 'swap',
-  weight: ['400', '500', '600', '700', '800'],
   variable: '--font-body'
 });
 

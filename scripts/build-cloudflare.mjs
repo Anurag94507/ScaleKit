@@ -75,7 +75,7 @@ fs.cpSync(exportDir, deployDir, { recursive: true });
 fs.rmSync(path.join(deployDir, '.htaccess'), { force: true });
 
 // Public assets and the favicon come from the main project.
-for (const item of ['assets', 'icon.svg', 'favicon.ico']) {
+for (const item of ['assets', 'fonts', 'icon.svg', 'favicon.ico']) {
   const from = path.join(root, 'public', item);
   if (fs.existsSync(from)) {
     fs.cpSync(from, path.join(deployDir, item), { recursive: true });
