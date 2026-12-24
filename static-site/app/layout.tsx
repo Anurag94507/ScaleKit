@@ -24,7 +24,7 @@ const bodyFont = Manrope({
   variable: '--font-body'
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.free.nf';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.pages.dev';
 const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || '').replace(/\/+$/, '');
 
 // The static host cannot set response headers, so the policy ships in the HTML.

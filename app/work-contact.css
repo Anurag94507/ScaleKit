@@ -903,10 +903,17 @@
 }
 
 .form-status.is-success,
-.form-status.is-error {
+.form-status.is-error,
+.form-status.is-loading {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.form-status.is-loading {
+  background: #f4f1ea;
+  border-color: #dcd6c8;
+  color: #4c4a43;
 }
 
 .form-status.is-success {

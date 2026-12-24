@@ -23,7 +23,7 @@ const bodyFont = Manrope({
   variable: '--font-body'
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.studio';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.pages.dev';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

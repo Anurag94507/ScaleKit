@@ -6,7 +6,7 @@ const config = [
     ignores: [
       '.next/**',
       'node_modules/**',
-      'infinityfree-deploy/**',
+      'cloudflare-deploy/**',
       'static-site/.next/**',
       'static-site/out/**',
       'static-site/next-env.d.ts',

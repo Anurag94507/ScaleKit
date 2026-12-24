@@ -15,8 +15,9 @@ tsconfig.tsbuildinfo
 data/backups/
 
 # Static deployment build output and archives
-infinityfree-deploy/
-scalekit-infinityfree-*.zip
+cloudflare-deploy/
+scalekit-cloudflare.zip
+scalekit-cloudflare-*.zip
 static-site/.next/
 static-site/out/
 static-site/next-env.d.ts

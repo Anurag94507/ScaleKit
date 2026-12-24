@@ -11,7 +11,7 @@ import Contact from '@/components/site/Contact';
 import Footer from '@/components/site/Footer';
 import Chat from '@/components/site/Chat';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.free.nf';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.pages.dev';
 
 const structuredData = {
   '@context': 'https://schema.org',

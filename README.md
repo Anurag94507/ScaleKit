@@ -28,7 +28,7 @@ Useful commands:
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build on the platform `PORT`/`HOST` |
 | `npm run start:local` | Serve the production build on `127.0.0.1:3000` |
-| `npm run build:static` | Build the InfinityFree static site into `infinityfree-deploy/` and a ZIP |
+| `npm run build:static` | Build the Cloudflare Pages static site into `cloudflare-deploy/` and a ZIP |
 | `npm run db:backup` | Copy SQLite to `data/backups/` with a checksum and row counts |
 | `npm run typecheck` | TypeScript check without emitting |
 | `npm run lint` | ESLint (flat config) |
@@ -280,7 +280,7 @@ The suite covers: health, privacy page, invalid/valid enquiry, idempotent retry,
 
 ## 10. Deployment
 
-Two targets share this codebase: a static public site on InfinityFree and the Node.js backend (API + admin CRM) on Render or a similar host. The full step-by-step guide, environment checklist and live test plan are in **[DEPLOYMENT.md](./DEPLOYMENT.md)**.
+Two targets share this codebase: a static public site on Cloudflare Pages and the Node.js backend (API + admin CRM) on Render or a similar host. The full step-by-step guide, environment checklist and live test plan are in **[DEPLOYMENT.md](./DEPLOYMENT.md)**.
 
 Short version:
 
@@ -291,7 +291,7 @@ Short version:
 4. Add your production domain in Resend and verify DNS before going live.
 5. Deploy (`npm run build` must pass). Keep the SQLite file only as a local rollback source; do not ship `data/` to the server.
 6. Post-deploy checks: `GET /api/health` shows `databaseEngine: "postgres"`, `assistant.geminiConfigured: true`, `email.configured: true`; sign in at `/admin/login`; send a test enquiry with your own email; run **Settings → Test Gemini connection**; confirm the owner email and acknowledgement arrive.
-7. Build and upload the public site: `NEXT_PUBLIC_API_BASE_URL="https://<backend>" SITE_URL="https://scalekit.free.nf" npm run build:static`, then upload `scalekit-infinityfree-<date>.zip` into `htdocs`. Set the backend URL in `runtime-config.js` if you did not set it at build time.
+7. Build and deploy the public site: `NEXT_PUBLIC_API_BASE_URL="https://<backend>" SITE_URL="https://scalekit.pages.dev" npm run build:static`, then upload `cloudflare-deploy/` (or `scalekit-cloudflare.zip`) to Cloudflare Pages. Set the backend URL in `runtime-config.js` if you did not set it at build time.
 8. Keep `/admin` on the backend origin. `PUBLIC_SITE_ORIGINS` (comma separated) is the CORS allow-list for the public API.
 
 ---

@@ -1,0 +1,6 @@
+# Cloudflare Pages routing rules.
+# Unknown paths are served the custom 404.html page automatically.
+
+/index.html / 301
+/privacy /privacy/ 301
+/privacy/index.html /privacy/ 301

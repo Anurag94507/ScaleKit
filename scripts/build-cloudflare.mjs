@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /**
- * Build the public, static Scalekit frontend for InfinityFree.
+ * Build the public, static Scalekit frontend for Cloudflare Pages.
  *
  * The full-stack Next.js app (API routes, admin CRM, database) is not touched.
  * This script builds a separate Next.js project in static-site/ that reuses the
- * same components, then packages the export into infinityfree-deploy/.
+ * same components, then packages the export into cloudflare-deploy/.
  *
  * Usage:
- *   NEXT_PUBLIC_API_BASE_URL=https://api.example.com node scripts/build-infinityfree.mjs
+ *   NEXT_PUBLIC_API_BASE_URL=https://api.example.com node scripts/build-cloudflare.mjs
  *
  * Optional environment:
- *   SITE_URL (default https://scalekit.free.nf)
+ *   SITE_URL (default https://scalekit.pages.dev)
  *   NEXT_PUBLIC_CONTACT_EMAIL
  *   NEXT_PUBLIC_WHATSAPP_NUMBER
  */
@@ -24,15 +24,15 @@ const require = createRequire(import.meta.url);
 const root = process.cwd();
 const staticDir = path.join(root, 'static-site');
 const exportDir = path.join(staticDir, 'out');
-const deployDir = path.join(root, 'infinityfree-deploy');
+const deployDir = path.join(root, 'cloudflare-deploy');
 
-const siteUrl = (process.env.SITE_URL || 'https://scalekit.free.nf').replace(/\/+$/, '');
+const siteUrl = (process.env.SITE_URL || 'https://scalekit.pages.dev').replace(/\/+$/, '');
 const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || '').replace(/\/+$/, '');
 
 if (!apiBase) {
   console.warn('[build] WARNING: NEXT_PUBLIC_API_BASE_URL is empty.');
   console.warn('[build] The static site will post the brief and chat to its own origin and fail.');
-  console.warn('[build] Set it to the backend origin before you upload.');
+  console.warn('[build] Set it to the backend origin before you deploy.');
 }
 
 function fail(message) {
@@ -71,6 +71,9 @@ if (!fs.existsSync(path.join(exportDir, 'index.html'))) fail('Static export prod
 
 fs.cpSync(exportDir, deployDir, { recursive: true });
 
+// Cloudflare Pages does not use Apache configuration.
+fs.rmSync(path.join(deployDir, '.htaccess'), { force: true });
+
 // Public assets and the favicon come from the main project.
 for (const item of ['assets', 'icon.svg', 'favicon.ico']) {
   const from = path.join(root, 'public', item);
@@ -78,6 +81,14 @@ for (const item of ['assets', 'icon.svg', 'favicon.ico']) {
     fs.cpSync(from, path.join(deployDir, item), { recursive: true });
   }
 }
+
+// Lock the runtime backend address to the build value. This file is read at
+// page load, so the contact form and chat always reach the right backend.
+fs.writeFileSync(
+  path.join(deployDir, 'runtime-config.js'),
+  `// Scalekit static site — backend API address (written at build time).\n// Replace it or rebuild with NEXT_PUBLIC_API_BASE_URL to change the backend.\nwindow.__SCALEKIT_API_BASE__ = ${JSON.stringify(apiBase)};\n`,
+  'utf8'
+);
 
 fs.writeFileSync(
   path.join(deployDir, 'robots.txt'),
@@ -92,7 +103,16 @@ fs.writeFileSync(
 );
 
 // Deployment check: required files, no secrets, host limits.
-const required = ['index.html', '404.html', 'robots.txt', 'sitemap.xml', '.htaccess', 'privacy/index.html'];
+const required = [
+  'index.html',
+  '404.html',
+  'robots.txt',
+  'sitemap.xml',
+  '_headers',
+  '_redirects',
+  'runtime-config.js',
+  'privacy/index.html'
+];
 const missing = required.filter((file) => !fs.existsSync(path.join(deployDir, file)));
 if (missing.length) fail(`Missing deployment files: ${missing.join(', ')}`);
 
@@ -103,19 +123,25 @@ const forbidden = files.filter((file) => {
   const top = relative.split('/')[0];
   if (PRIVATE_TOP_LEVEL.has(top)) return true;
   if (/^\.env/.test(top)) return true;
+  if (top === '.htaccess' || top === '.gitignore') return true;
   return /\.(db|sqlite|sqlite3|sql|log|map)$/i.test(relative);
 });
 if (forbidden.length) fail(`Private files found in the deployment: ${forbidden.slice(0, 5).join(', ')}`);
 
+// Cloudflare Pages checks the headers file in the output root.
+const headersFile = fs.readFileSync(path.join(deployDir, '_headers'), 'utf8');
+for (const name of ['X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy', 'Permissions-Policy', 'Content-Security-Policy']) {
+  if (!headersFile.includes(name)) fail(`_headers is missing ${name}`);
+}
+
 const sizes = files.map((file) => ({ file: path.relative(deployDir, file), bytes: fs.statSync(file).size }));
 const totalBytes = sizes.reduce((sum, item) => sum + item.bytes, 0);
 const largest = sizes.sort((a, b) => b.bytes - a.bytes)[0];
-const LIMIT_PER_FILE = 10 * 1024 * 1024; // InfinityFree: 10 MB per file
-if (largest.bytes > LIMIT_PER_FILE) fail(`A file is larger than 10 MB: ${largest.file}`);
+const LIMIT_PER_FILE = 25 * 1024 * 1024; // Cloudflare Pages: 25 MB per file
+if (largest.bytes > LIMIT_PER_FILE) fail(`A file is larger than 25 MB: ${largest.file}`);
 
 // Zip for upload.
-const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-const zipPath = path.join(root, `scalekit-infinityfree-${stamp}.zip`);
+const zipPath = path.join(root, 'scalekit-cloudflare.zip');
 fs.rmSync(zipPath, { force: true });
 
 let zipped = false;
@@ -146,7 +172,7 @@ if (zipped && fs.existsSync(zipPath)) {
     sha256: crypto.createHash('sha256').update(buffer).digest('hex')
   };
 } else {
-  console.warn('[build] Could not create the ZIP. Upload the folder contents instead.');
+  console.warn('[build] Could not create the ZIP. Deploy the cloudflare-deploy folder instead.');
 }
 
 console.log(

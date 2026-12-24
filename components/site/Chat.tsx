@@ -3,6 +3,13 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiUrl } from '@/lib/api-base';
+import {
+  COLD_START_HINT_MS,
+  COLD_START_TIMEOUT_MS,
+  fetchWithTimeout,
+  isColdStartError,
+  wakeBackend
+} from '@/lib/cold-start';
 import type { ChatAction, ChatLang } from '@/lib/chat/types';
 
 type Message = {
@@ -57,7 +64,9 @@ export default function Chat() {
   const [suggestions, setSuggestions] = useState(suggestionsByLang.en);
   const [input, setInput] = useState('');
   const [typing, setTyping] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [error, setError] = useState('');
+  const [failed, setFailed] = useState('');
   const [hydrated, setHydrated] = useState(false);
   const [unread, setUnread] = useState(false);
   const [nearForm, setNearForm] = useState(false);
@@ -66,6 +75,7 @@ export default function Chat() {
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
+  const slowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Keep the launcher clear of the project brief form.
   useEffect(() => {
@@ -192,20 +202,29 @@ export default function Chat() {
     setError('');
   }
 
-  async function send(text: string) {
+  async function send(text: string, isRetry = false) {
     const content = text.trim();
     if (!content || typing) return;
 
     setError('');
+    setFailed('');
+    setSlow(false);
     setUnread(false);
-    setInput('');
-    setSuggestions([]);
-    setMessages((current) => [
-      ...current,
-      { id: makeId(), role: 'user', content }
-    ]);
     setTyping(true);
     scrollToLatest();
+    wakeBackend();
+
+    if (!isRetry) {
+      setInput('');
+      setSuggestions([]);
+      setMessages((current) => [
+        ...current,
+        { id: makeId(), role: 'user', content }
+      ]);
+    }
+
+    // The free backend sleeps when idle. Show a clear hint during a cold start.
+    slowTimer.current = setTimeout(() => setSlow(true), COLD_START_HINT_MS);
 
     try {
       if (!sessionRef.current) {
@@ -213,16 +232,20 @@ export default function Chat() {
         localStorage.setItem('scalekit-chat-session', sessionRef.current);
       }
 
-      const response = await fetch(apiUrl('/api/chat'), {
-        method: 'POST',
-        credentials: 'omit',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          sessionId: sessionRef.current,
-          message: content,
-          lang
-        })
-      });
+      const response = await fetchWithTimeout(
+        apiUrl('/api/chat'),
+        {
+          method: 'POST',
+          credentials: 'omit',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sessionId: sessionRef.current,
+            message: content,
+            lang
+          })
+        },
+        COLD_START_TIMEOUT_MS
+      );
 
       const data = (await response.json().catch(() => ({}))) as {
         reply?: string;
@@ -232,9 +255,13 @@ export default function Chat() {
       };
 
       if (!response.ok || !data.reply) {
-        setError(data.error || 'Something went wrong. Try again, or use the project brief.');
+        setFailed(content);
+        setError(
+          [502, 503, 504].includes(response.status)
+            ? 'The assistant is starting up. Wait a few seconds, then press Try again.'
+            : data.error || 'Something went wrong. Try again, or use the project brief.'
+        );
         setSuggestions(suggestionsByLang[lang]);
-        setTyping(false);
         return;
       }
 
@@ -253,9 +280,19 @@ export default function Chat() {
           : suggestionsByLang[lang]
       );
       if (!open) setUnread(true);
-    } catch {
-      setError('The connection dropped. Please try again, or use the project brief.');
+    } catch (error) {
+      setFailed(content);
+      setError(
+        isColdStartError(error)
+          ? 'The assistant is starting up and took too long. Wait a few seconds, then press Try again.'
+          : 'The connection dropped. Please try again, or use the project brief.'
+      );
     } finally {
+      if (slowTimer.current) {
+        clearTimeout(slowTimer.current);
+        slowTimer.current = null;
+      }
+      setSlow(false);
       setTyping(false);
       scrollToLatest();
     }
@@ -279,7 +316,10 @@ export default function Chat() {
             aria-controls="scalekit-chat"
             aria-hidden={nearForm}
             tabIndex={nearForm ? -1 : 0}
+            onMouseEnter={() => wakeBackend()}
+            onFocus={() => wakeBackend()}
             onClick={() => {
+              wakeBackend();
               setOpen(true);
               setUnread(false);
             }}
@@ -391,21 +431,40 @@ export default function Chat() {
               ))}
 
               {typing && (
-                <div className="chat-message chat-message--assistant">
-                  <span className="chat-message-mark" aria-hidden="true">
-                    s
-                  </span>
-                  <div className="chat-bubble chat-bubble--typing" aria-label="Assistant is typing">
-                    <span />
-                    <span />
-                    <span />
+                <>
+                  <div className="chat-message chat-message--assistant">
+                    <span className="chat-message-mark" aria-hidden="true">
+                      s
+                    </span>
+                    <div
+                      className="chat-bubble chat-bubble--typing"
+                      aria-label={slow ? 'Assistant is starting up' : 'Assistant is typing'}
+                    >
+                      <span />
+                      <span />
+                      <span />
+                    </div>
                   </div>
-                </div>
+                  {slow && (
+                    <div className="chat-waking" role="status">
+                      Waking the assistant… the first reply can take up to a minute. Keep this page open.
+                    </div>
+                  )}
+                </>
               )}
 
               {error && (
                 <div className="chat-error" role="status">
-                  {error}
+                  <span>{error}</span>
+                  {failed && (
+                    <button
+                      type="button"
+                      className="chat-retry"
+                      onClick={() => void send(failed, true)}
+                    >
+                      Try again
+                    </button>
+                  )}
                 </div>
               )}
             </div>

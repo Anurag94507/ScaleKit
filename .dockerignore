@@ -4,11 +4,11 @@ node_modules
 out
 static-site/.next
 static-site/out
-infinityfree-deploy
+cloudflare-deploy
 screenshots
 data
 .env
 .env.*
 .git
 *.log
-scalekit-infinityfree-*.zip
+scalekit-cloudflare.zip

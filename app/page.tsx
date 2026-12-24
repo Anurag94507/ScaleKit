@@ -12,7 +12,7 @@ import Footer from '@/components/site/Footer';
 import Chat from '@/components/site/Chat';
 import { getPublishedProjects } from '@/lib/data/public-portfolio';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.studio';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.pages.dev';
 
 const structuredData = {
   '@context': 'https://schema.org',

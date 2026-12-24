@@ -1,5 +1,5 @@
 # Render blueprint for the Scalekit Node.js backend.
-# The public static site stays on InfinityFree and calls this service.
+# The public static site stays on Cloudflare Pages and calls this service.
 services:
   - type: web
     name: scalekit-api
@@ -15,9 +15,9 @@ services:
       - key: DATABASE_POOL_MAX
         value: "3"
       - key: NEXT_PUBLIC_SITE_URL
-        value: https://scalekit.free.nf
+        value: https://scalekit.pages.dev
       - key: PUBLIC_SITE_ORIGINS
-        value: https://scalekit.free.nf
+        value: https://scalekit.pages.dev
       - key: DATABASE_URL
         sync: false
       - key: RATE_LIMIT_SALT

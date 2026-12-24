@@ -3,15 +3,24 @@
 import { useRef, useState } from 'react';
 import Magnetic from '@/components/ui/Magnetic';
 import { apiUrl } from '@/lib/api-base';
+import {
+  COLD_START_HINT_MS,
+  COLD_START_TIMEOUT_MS,
+  fetchWithTimeout,
+  isColdStartError,
+  wakeBackend
+} from '@/lib/cold-start';
 import { services, studioEmail, whatsappHref } from '@/lib/content';
 
 type Status = 'idle' | 'loading' | 'success' | 'error';
 
 export default function Contact() {
   const [status, setStatus] = useState<Status>('idle');
+  const [slow, setSlow] = useState(false);
   const [message, setMessage] = useState('');
   const [reference, setReference] = useState('');
   const submissionKey = useRef('');
+  const slowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,18 +40,28 @@ export default function Contact() {
     }
 
     setStatus('loading');
+    setSlow(false);
     setMessage('');
+    wakeBackend();
+
+    // The free backend sleeps when idle. After a few seconds, tell the visitor
+    // it is waking so the wait does not look like a failure.
+    slowTimer.current = setTimeout(() => setSlow(true), COLD_START_HINT_MS);
 
     try {
-      const response = await fetch(apiUrl('/api/inquiry'), {
-        method: 'POST',
-        credentials: 'omit',
-        headers: {
-          'Content-Type': 'application/json',
-          'Idempotency-Key': submissionKey.current
+      const response = await fetchWithTimeout(
+        apiUrl('/api/inquiry'),
+        {
+          method: 'POST',
+          credentials: 'omit',
+          headers: {
+            'Content-Type': 'application/json',
+            'Idempotency-Key': submissionKey.current
+          },
+          body: JSON.stringify({ ...payload, idempotencyKey: submissionKey.current })
         },
-        body: JSON.stringify({ ...payload, idempotencyKey: submissionKey.current })
-      });
+        COLD_START_TIMEOUT_MS
+      );
       const data = (await response.json().catch(() => ({}))) as {
         error?: string;
         reference?: string;
@@ -50,7 +69,13 @@ export default function Contact() {
 
       if (!response.ok) {
         setStatus('error');
-        setMessage(data.error || 'We could not send the brief. Please try again or email us.');
+        if ([502, 503, 504].includes(response.status)) {
+          setMessage(
+            'The server is starting up. Wait a few seconds, then press Send the brief again. Your details are still here.'
+          );
+        } else {
+          setMessage(data.error || 'We could not send the brief. Please try again or email us.');
+        }
         return;
       }
 
@@ -59,9 +84,19 @@ export default function Contact() {
       setMessage('Thank you. Your brief is with us.');
       submissionKey.current = '';
       form.reset();
-    } catch {
+    } catch (error) {
       setStatus('error');
-      setMessage('The connection dropped. Please try again or email us directly.');
+      setMessage(
+        isColdStartError(error)
+          ? 'The server is starting up and took too long. Wait a few seconds, then press Send the brief again. Retrying is safe and will not send a duplicate.'
+          : 'The connection dropped. Please try again or email us directly.'
+      );
+    } finally {
+      if (slowTimer.current) {
+        clearTimeout(slowTimer.current);
+        slowTimer.current = null;
+      }
+      setSlow(false);
     }
   }
 
@@ -130,6 +165,7 @@ export default function Contact() {
             id="contact-form"
             className="contact-form"
             onSubmit={handleSubmit}
+            onFocusCapture={() => wakeBackend()}
             aria-label="Project inquiry form"
           >
             <div className="form-row">
@@ -244,6 +280,13 @@ export default function Contact() {
               role="status"
               aria-live="polite"
             >
+              {status === 'loading' && (
+                <span>
+                  {slow
+                    ? 'Waking the secure server… the first visit can take up to a minute. Keep this page open.'
+                    : 'Sending your brief securely…'}
+                </span>
+              )}
               {status === 'success' && (
                 <>
                   <strong>{message}</strong>
@@ -253,13 +296,24 @@ export default function Contact() {
                   </span>
                 </>
               )}
-              {status === 'error' && <span>{message}</span>}
+              {status === 'error' && (
+                <>
+                  <span>{message}</span>
+                  <span>Press Send the brief again to retry. Retrying is safe.</span>
+                </>
+              )}
             </div>
 
             <div className="form-submit-row">
               <Magnetic>
                 <button className="btn btn-dark btn-submit" type="submit" disabled={status === 'loading'}>
-                  <span>{status === 'loading' ? 'Sending the brief…' : 'Send the brief'}</span>
+                  <span>
+                    {status === 'loading'
+                      ? slow
+                        ? 'Waking the server…'
+                        : 'Sending the brief…'
+                      : 'Send the brief'}
+                  </span>
                   <span className="btn-arrow" aria-hidden="true">
                     {status === 'loading' ? '···' : '↗'}
                   </span>
