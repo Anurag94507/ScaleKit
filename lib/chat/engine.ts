@@ -1,5 +1,7 @@
 import 'server-only';
 import { knowledgeBase } from './knowledge';
+import { neuralIntent } from './neural-intent';
+import { specialistAnswer, specialtyIntent } from './studio-specialist';
 import { systemPrompt } from './system-prompt';
 import { retrieveKnowledge, formatKnowledgeContext } from './rag';
 import { getGeminiModelChain, recordLlmDiagnostic } from '@/lib/data/settings';
@@ -101,9 +103,6 @@ const SERVICE_PATTERNS: {
   }
 ];
 
-const SERVICE_INTENTS = new Set([
-  'website', 'ads', 'leads', 'social', 'app', 'webapp', 'creative', 'ux', 'services', 'process'
-]);
 
 function normalize(text: string) {
   return text.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g, ' ').trim();
@@ -128,6 +127,8 @@ function localReply(text: string, lang: ChatLang) {
   const human = /human|person|call|whatsapp|email|speak|founder|team/.test(normalized);
   const pricing = /price|pricing|cost|budget|quote|rate|charge|kitna|kharcha/.test(normalized);
   const intent = detectIntent(text);
+  const specialized = specialtyIntent(text);
+  const predicted = specialized || intent?.intent || neuralIntent(text)?.intent;
 
   const copy: Record<
     ChatLang,
@@ -228,7 +229,7 @@ function localReply(text: string, lang: ChatLang) {
     };
   }
 
-  if (pricing) {
+  if (pricing || predicted === 'pricing') {
     return {
       reply: c.pricing,
       intent: 'pricing',
@@ -241,19 +242,19 @@ function localReply(text: string, lang: ChatLang) {
     };
   }
 
-  if (intent) {
-    const service = intent.intent;
-    let answer = c.service;
+  if (predicted) {
+    const service = predicted;
+    let answer = specialistAnswer(service, lang) || c.service;
 
     if (service === 'portfolio') answer = c.proof;
     if (service === 'services') {
       const list = knowledgeBase.services.map((item) => item.name).join(', ');
       answer =
         lang === 'en'
-          ? `We work across eight services as one connected system: ${list}. Which of these fits what you are building?`
+          ? `We work across ten services as one connected system: ${list}. Which of these fits what you are building?`
           : lang === 'hi'
-            ? `हम आठ सेवाएँ एक जुड़े हुए सिस्टम की तरह देते हैं: ${list}। इनमें से कौन सी आपके काम में फिट है?`
-            : `Hum aath services ek connected system ki tarah dete hain: ${list}. Inmein se kaunsi aapke kaam mein fit hai?`;
+            ? `हम दस सेवाएँ एक जुड़े हुए सिस्टम की तरह देते हैं: ${list}। इनमें से कौन सी आपके काम में फिट है?`
+            : `Hum das services ek connected system ki tarah dete hain: ${list}. Inmein se kaunsi aapke kaam mein fit hai?`;
     }
     if (service === 'process') {
       answer =
@@ -264,7 +265,7 @@ function localReply(text: string, lang: ChatLang) {
             : 'Hum chaar moves mein kaam karte hain: Listen, Frame, Make aur Grow. Strategy, design, media aur engineering ek hi team mein hain. Project ek short brief aur clear scope se start hota hai.';
     }
 
-    return { reply: answer, intent: service, suggestions: intent.suggestions };
+    return { reply: answer, intent: service, suggestions: intent?.suggestions || [] };
   }
 
   if (thanks) {
@@ -458,8 +459,11 @@ async function geminiReply(
   const models = getGeminiModelChain();
   let last: GeminiAttempt | null = null;
 
+  const deadline = Date.now() + 9500;
   for (const model of models) {
-    const attempt = await geminiAttempt(model, systemInstruction, contents);
+    const remaining = deadline - Date.now();
+    if (remaining < 1200) break;
+    const attempt = await geminiAttempt(model, systemInstruction, contents, Math.min(4500, remaining));
     // Never store prompts, replies, emails or keys in diagnostics.
     await recordLlmDiagnostic({
       provider: 'gemini',
@@ -515,7 +519,7 @@ async function llmReply(
   ).replace(/\/+$/, '');
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15_000);
+  const timer = setTimeout(() => controller.abort(), 5_000);
   const started = Date.now();
 
   try {
@@ -652,12 +656,20 @@ export async function generateChatReply(input: {
     };
   }
 
+  // Highly-specific demo questions are grounded in approved studio knowledge and
+  // do not need a remote model. Open-ended conversations still use Gemini.
+  if (['pharmacy','college'].includes(local.intent) && specialistAnswer(local.intent, detectedLang)) {
+    return { reply: local.reply, intent: local.intent, lang: detectedLang, engine: 'studio',
+      provider: 'local', model: null, fallbackReason: null, suggestions: local.suggestions,
+      cta: { label: 'Explore live demo', href: local.intent === 'pharmacy' ? '/demos/medinova/' : '/demos/aurevia/' }, handoff: false };
+  }
+
   // 1) Gemini (configured model, then fallback chain)
   const gemini = await geminiReply(input.text, input.history, detectedLang);
   if (gemini.reply) {
     return {
       reply: gemini.reply,
-      intent: intentInfo?.intent ?? local.intent,
+      intent: local.intent === 'unknown' ? (intentInfo?.intent ?? local.intent) : local.intent,
       lang: detectedLang,
       engine: 'llm',
       provider: 'gemini',
@@ -674,7 +686,7 @@ export async function generateChatReply(input: {
   if (llm.reply) {
     return {
       reply: llm.reply,
-      intent: intentInfo?.intent ?? local.intent,
+      intent: local.intent === 'unknown' ? (intentInfo?.intent ?? local.intent) : local.intent,
       lang: detectedLang,
       engine: 'llm',
       provider: 'openai_compatible',
@@ -690,7 +702,7 @@ export async function generateChatReply(input: {
   const reasons = [gemini.reason, llm.reason].filter(Boolean).join(' | ');
   return {
     reply: local.reply,
-    intent: intentInfo?.intent && SERVICE_INTENTS.has(intentInfo.intent) ? intentInfo.intent : local.intent,
+    intent: local.intent,
     lang: detectedLang,
     engine: 'studio',
     provider: 'local',
