@@ -9,10 +9,13 @@ export type EmailResult = {
 };
 
 export function emailConfig() {
-  const apiKey = process.env.RESEND_API_KEY || '';
+  const cloudflare = Boolean(process.env.CLOUDFLARE_EMAIL_TOKEN && process.env.CLOUDFLARE_EMAIL_ACCOUNT_ID);
+  const provider = cloudflare ? 'cloudflare' : 'resend';
+  const apiKey = cloudflare ? process.env.CLOUDFLARE_EMAIL_TOKEN || '' : process.env.RESEND_API_KEY || '';
   const from = process.env.EMAIL_FROM || '';
   const ownerEmail = process.env.OWNER_EMAIL || '';
   return {
+    provider,
     configured: Boolean(apiKey && from && ownerEmail),
     hasApiKey: Boolean(apiKey),
     hasFrom: Boolean(from),
@@ -34,7 +37,7 @@ function textToHtml(text: string) {
 }
 
 /**
- * Send an email through Resend. Never throws: failures are returned so the
+ * Send an email through a configured provider. Never throws: failures are returned so the
  * caller can record an honest delivery status.
  */
 export async function sendEmail(input: {
@@ -50,12 +53,54 @@ export async function sendEmail(input: {
       ok: false,
       skipped: true,
       error:
-        'Email provider is not configured. Set RESEND_API_KEY, EMAIL_FROM and OWNER_EMAIL in the server environment.'
+        'Email provider is not configured. Set an email provider token, EMAIL_FROM and OWNER_EMAIL in the server environment.'
     };
   }
   const to = input.to.trim();
   if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) {
     return { ok: false, error: 'Invalid recipient email address.' };
+  }
+
+  // Cloudflare's free plan is owner-only. Do not attempt to send to unverified customers.
+  if (config.provider === 'cloudflare') {
+    if (to.toLowerCase() !== config.ownerEmail.trim().toLowerCase()) {
+      return { ok: false, skipped: true, error: 'Free Cloudflare Email Sending is limited to the verified owner address.' };
+    }
+    const accountId = process.env.CLOUDFLARE_EMAIL_ACCOUNT_ID || '';
+    if (!/^[a-f0-9]{32}$/i.test(accountId)) return { ok: false, error: 'Invalid Cloudflare email account ID.' };
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10_000);
+    try {
+      const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/email/sending/send`, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          Authorization: `Bearer ${process.env.CLOUDFLARE_EMAIL_TOKEN}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from: config.from,
+          to,
+          subject: input.subject,
+          text: input.text,
+          html: input.html || textToHtml(input.text),
+          ...(input.replyTo ? { reply_to: input.replyTo } : {})
+        })
+      });
+      const payload = (await response.json().catch(() => ({}))) as {
+        success?: boolean;
+        result?: { message_id?: string; delivered?: string[]; queued?: string[]; permanent_bounces?: string[]; suppressed_recipients?: string[] };
+        errors?: { message?: string }[];
+      };
+      const result = payload.result;
+      const accepted = [...(result?.delivered || []), ...(result?.queued || [])].some(address => address.toLowerCase() === to.toLowerCase());
+      if (response.ok && payload.success && result?.message_id && accepted) return { ok: true, messageId: result.message_id };
+      return { ok: false, error: (payload.errors?.[0]?.message || (response.ok ? 'Cloudflare did not accept the recipient.' : `Cloudflare returned HTTP ${response.status}`)).slice(0, 300) };
+    } catch (error) {
+      return { ok: false, error: error instanceof Error && error.name === 'AbortError' ? 'Cloudflare email timed out.' : 'Cloudflare email request failed.' };
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   let lastError = 'Email delivery failed.';
