@@ -283,7 +283,7 @@ export async function processDelivery(deliveryId: number): Promise<DeliveryRow |
       ok: false,
       skipped: true,
       error:
-        'Email provider is not configured. Set RESEND_API_KEY, EMAIL_FROM and OWNER_EMAIL in the server environment.'
+        'Email provider is not configured. Set an email provider token, EMAIL_FROM and OWNER_EMAIL in the server environment.'
     };
   } else {
     result = await sendEmail(payload);
@@ -296,7 +296,7 @@ export async function processDelivery(deliveryId: number): Promise<DeliveryRow |
      WHERE id = ?`,
     [
       status,
-      config.configured ? 'resend' : null,
+      config.configured ? config.provider : null,
       result.messageId || null,
       result.ok ? null : (result.error || 'Email delivery failed.').slice(0, 500),
       attempts,
