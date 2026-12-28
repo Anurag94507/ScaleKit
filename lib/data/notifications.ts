@@ -5,6 +5,8 @@ import {
   enquiryCustomerEmail,
   enquiryOwnerEmail,
   qualifiedLeadOwnerEmail,
+  consultationLeadOwnerEmail,
+  consultationCustomerEmail,
   sendEmail,
   type EmailResult
 } from '@/lib/email';
@@ -126,6 +128,49 @@ export async function createQualifiedLeadNotification(
   return notificationId;
 }
 
+export async function createConsultationNotifications(
+  q: Queryable,
+  lead: {
+    id: number | string;
+    name?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    service?: string | null;
+    message?: string | null;
+    reference: string;
+    industry?: string | null;
+    demo?: string | null;
+    sourcePage?: string | null;
+  }
+) {
+  const config = emailConfig();
+  const owner = config.ownerEmail || process.env.NEXT_PUBLIC_CONTACT_EMAIL || '';
+  const notificationId = await createNotification(q, {
+    type: 'consultation_request',
+    title: `Callback request ${lead.reference} — ${lead.name || lead.phone || 'Visitor'}`,
+    body: `Service: ${lead.service || 'General enquiry'}. The lead is stored in the database.`,
+    link: `/admin/leads?lead=${lead.id}`,
+    audience: 'admin',
+    relatedLeadId: lead.id
+  });
+  await createDelivery(q, { notificationId, channel: 'email', recipient: owner });
+  const ids = [notificationId];
+
+  if (lead.email) {
+    const customerId = await createNotification(q, {
+      type: 'consultation_customer',
+      title: `Callback confirmation ${lead.reference}`,
+      body: `Confirmation to ${lead.email}.`,
+      link: null,
+      audience: 'customer',
+      relatedLeadId: lead.id
+    });
+    await createDelivery(q, { notificationId: customerId, channel: 'email', recipient: lead.email });
+    ids.push(customerId);
+  }
+  return ids;
+}
+
 async function buildEmailForNotification(notification: NotificationRow) {
   if (notification.type === 'new_enquiry' && notification.related_inquiry_id) {
     const inquiry = await dbGet<{
@@ -146,6 +191,38 @@ async function buildEmailForNotification(notification: NotificationRow) {
     if (!inquiry) return null;
     const payload = enquiryCustomerEmail(inquiry);
     return payload;
+  }
+  if (notification.type === 'consultation_request' && notification.related_lead_id) {
+    const lead = await dbGet<{
+      name: string | null; email: string | null; phone: string | null; service: string | null;
+      industry: string | null; demo_slug: string | null; source_page: string | null;
+    }>('SELECT name, email, phone, service, industry, demo_slug, source_page FROM leads WHERE id = ?', [
+      notification.related_lead_id
+    ]);
+    if (!lead || !lead.name || !lead.phone) return null;
+    return consultationLeadOwnerEmail({
+      reference: `SK-${notification.related_lead_id}`,
+      name: lead.name,
+      phone: lead.phone,
+      email: lead.email,
+      service: lead.service || 'General enquiry',
+      industry: lead.industry,
+      demo: lead.demo_slug,
+      sourcePage: lead.source_page
+    });
+  }
+  if (notification.type === 'consultation_customer' && notification.related_lead_id) {
+    const lead = await dbGet<{ name: string | null; email: string | null; service: string | null }>(
+      'SELECT name, email, service FROM leads WHERE id = ?',
+      [notification.related_lead_id]
+    );
+    if (!lead || !lead.name || !lead.email) return null;
+    const payload = consultationCustomerEmail({
+      reference: `SK-${notification.related_lead_id}`,
+      name: lead.name,
+      service: lead.service || 'General enquiry'
+    });
+    return { ...payload, to: lead.email };
   }
   if (notification.type === 'chatbot_qualified_lead' && notification.related_lead_id) {
     const lead = await dbGet<{
