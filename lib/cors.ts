@@ -13,7 +13,7 @@
  * middleware inlines process.env at build time, which breaks Docker builds
  * where PUBLIC_SITE_ORIGINS is only set at runtime.
  */
-export const PUBLIC_API_PATHS = ['/api/inquiry', '/api/chat', '/api/consultations', '/api/health'];
+export const PUBLIC_API_PATHS = ['/api/inquiry', '/api/chat', '/api/consultations', '/api/consultation', '/api/health'];
 
 // Known production frontend origin. Always allowed so a missing runtime
 // environment value cannot lock the deployed site out of its own API.
@@ -106,7 +106,12 @@ export function withPublicCors(handler: (request: Request) => Promise<Response>)
     if (!originAllowed(request)) {
       return withHeaders(request, { error: 'Origin not allowed.' }, 403, { 'Cache-Control': 'no-store' });
     }
-    const response = await handler(request);
+    let response: Response;
+    try { response = await handler(request); }
+    catch (error) {
+      console.error('[public-api] request failed', error instanceof Error ? error.message.slice(0, 200) : 'unknown');
+      return withHeaders(request, { error: 'Service is temporarily unavailable. Please try again shortly.' }, 503, { 'Cache-Control': 'no-store', 'Retry-After': '10' });
+    }
     for (const [key, value] of Object.entries(corsHeadersFor(request))) {
       response.headers.set(key, value);
     }

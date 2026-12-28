@@ -195,6 +195,57 @@ export function qualifiedLeadOwnerEmail(lead: {
   };
 }
 
+export function consultationLeadOwnerEmail(lead: {
+  reference: string;
+  name: string;
+  phone: string;
+  email?: string | null;
+  service: string;
+  industry?: string | null;
+  demo?: string | null;
+  sourcePage?: string | null;
+}) {
+  const lines = [
+    `New callback request: ${lead.reference}`,
+    '',
+    `Name: ${lead.name}`,
+    `Phone / WhatsApp: ${lead.phone}`,
+    lead.email ? `Email: ${lead.email}` : '',
+    `Service: ${lead.service}`,
+    lead.industry ? `Industry: ${lead.industry}` : '',
+    lead.demo ? `Demo: ${lead.demo}` : '',
+    lead.sourcePage ? `Source page: ${lead.sourcePage}` : '',
+    '',
+    'The visitor agreed to be contacted about this request. The lead is saved in the database.',
+    `${siteUrl()}/admin/leads`
+  ].filter((line) => line !== '');
+  return {
+    to: ownerEmailAddress(),
+    subject: `New callback request ${lead.reference} — ${lead.name}`,
+    text: lines.join('\n'),
+    replyTo: lead.email || undefined
+  };
+}
+
+export function consultationCustomerEmail(lead: { reference: string; name: string; service: string }) {
+  return {
+    to: '',
+    subject: `We received your request (${lead.reference}) — ScaleKit`,
+    text: [
+      `Hi ${lead.name},`,
+      '',
+      `Thank you for requesting a callback from ScaleKit. Your reference is ${lead.reference}.`,
+      '',
+      `We will contact you about: ${lead.service}.`,
+      '',
+      'If you need to add anything, reply to this email and keep the reference in the subject.',
+      '',
+      'ScaleKit',
+      siteUrl()
+    ].join('\n')
+  };
+}
+
 export function passwordResetEmail(resetLink: string) {
   return {
     subject: 'Reset your Scalekit admin password',
