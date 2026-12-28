@@ -60,9 +60,9 @@ export const knowledgeBase = {
     availability:
       'The studio takes on a limited number of projects at a time. The project brief is the best way to check availability.',
     contact:
-      'Use the project brief on the website or email hello@scalekit.studio. A person reviews every brief.',
+      'Use the project brief on the website or email hello@scalekit.in. A person reviews every brief.',
     handoff:
-      'For a human conversation, direct the visitor to the project brief or email hello@scalekit.studio.'
+      'For a human conversation, direct the visitor to the project brief or email hello@scalekit.in.'
   },
   proof:
     'Concept projects on the site are clearly labelled as concept work. Scalekit does not publish invented client results or testimonials. Real client work and verified numbers are shared only with client permission.',
