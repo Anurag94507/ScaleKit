@@ -29,7 +29,6 @@ export default function DemoScrollMotion({ rootRef, slug }: { rootRef: RefObject
     const visible = new Set<HTMLElement>();
     let frame = 0;
     let dirty = false;
-    let observer: IntersectionObserver | undefined;
 
     function reset(el: HTMLElement) {
       el.removeAttribute('data-sk-motion');
@@ -88,7 +87,8 @@ export default function DemoScrollMotion({ rootRef, slug }: { rootRef: RefObject
         const { kind, section, index } = entry;
         let sectionRect = sectionRects.get(section);
         if (!sectionRect) { sectionRect = section.getBoundingClientRect(); sectionRects.set(section, sectionRect); }
-        let p = 0, y = 0, x = 0, scale = 1, alpha = 1;
+        let p = 0, y = 0, scale = 1, alpha = 1;
+        const x = 0;
         if (kind.startsWith('hero')) {
           // Hero starts exactly in its original position; depth appears as it scrolls away.
           p = clamp(-sectionRect.top / Math.max(1, sectionRect.height));
@@ -129,7 +129,7 @@ export default function DemoScrollMotion({ rootRef, slug }: { rootRef: RefObject
     function schedule() {
       if (!frame) frame = requestAnimationFrame(paint);
     }
-    observer = new IntersectionObserver((entries) => {
+    const observer = new IntersectionObserver((entries) => {
       entries.forEach(({ target, isIntersecting }) => {
         const el = target as HTMLElement;
         if (isIntersecting) visible.add(el);

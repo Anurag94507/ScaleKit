@@ -14,8 +14,6 @@ const stats = [
  * the page, so nothing waits for an animation library.
  */
 export default function Manifesto() {
-  let wordIndex = 0;
-
   return (
     <section className="xp-manifesto" id="studio" aria-labelledby="xp-manifesto-title">
       <div className="xp-shell">
@@ -31,9 +29,7 @@ export default function Manifesto() {
           We turn attention into desire, and desire into measurable growth.
         </h2>
         <p className="xp-manifesto-text" aria-hidden="true">
-          {statement.split(' ').map((word) => {
-            const current = wordIndex;
-            wordIndex += 1;
+          {statement.split(' ').map((word, current) => {
             const isAccent = ['desire', 'growth', 'felt', 'perform.'].some((key) => word.startsWith(key));
             return (
               <React.Fragment key={`${word}-${current}`}>

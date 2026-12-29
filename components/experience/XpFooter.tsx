@@ -24,7 +24,7 @@ export default function XpFooter() {
             <span className="xp-dot" aria-hidden="true" />
             Have something in mind?
           </p>
-          <h2 className="xp-footer-title">Let's build <em>what's next.</em></h2>
+          <h2 className="xp-footer-title">Let&apos;s build <em>what&apos;s next.</em></h2>
           <div className="xp-footer-cta-row">
             <a href={`mailto:${studioEmail}`} className="xp-footer-mail">
               <span>{studioEmail}</span>

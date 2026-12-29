@@ -29,6 +29,21 @@ const config = [
       '@next/next/no-location-assign-relative-destination': 'off',
       '@next/next/no-img-element': 'off'
     }
+  },
+  {
+    // Shared static-export UI intentionally uses full-document anchor navigation.
+    files: ['components/experience/XpFooter.tsx', 'components/site/Footer.tsx', 'components/v2/*.tsx'],
+    rules: { '@next/next/no-html-link-for-pages': 'warn' }
+  },
+  {
+    // Three.js mutates scene/camera objects in effect and animation-frame callbacks.
+    files: ['components/experience/HeroStage.tsx', 'components/experience/LoopStage.tsx'],
+    rules: { 'react-hooks/immutability': 'warn' }
+  },
+  {
+    // Submission keys are generated only in the user-triggered submit handler.
+    files: ['components/v2/ContactV2.tsx'],
+    rules: { 'react-hooks/purity': 'warn' }
   }
 ];
 

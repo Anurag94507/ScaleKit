@@ -55,12 +55,15 @@ function HeroSculpture({ active }: { active: boolean }) {
   }, []);
 
   const dustPositions = useMemo(() => {
+    // Stable noise for consistent rendering across reloads.
+    let seed = 52;
+    const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
     const count = 420;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i += 1) {
-      const radius = 4 + Math.random() * 7;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(2 * Math.random() - 1);
+      const radius = 4 + random() * 7;
+      const theta = random() * Math.PI * 2;
+      const phi = Math.acos(2 * random() - 1);
       positions[i * 3] = Math.sin(phi) * Math.cos(theta) * radius;
       positions[i * 3 + 1] = Math.cos(phi) * radius * 0.65;
       positions[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * radius - 2;
