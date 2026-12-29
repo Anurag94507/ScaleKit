@@ -9,21 +9,28 @@
     "start:local": "next start -H 127.0.0.1 -p 3000",
     "build:static": "node scripts/build-cloudflare.mjs",
     "build:cloudflare": "node scripts/build-cloudflare.mjs",
+    "build:preview": "node scripts/build-preview.mjs",
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm run build",
     "lint": "eslint .",
     "db:migrate": "node scripts/migrate-sqlite-to-pg.mjs",
     "db:verify": "node scripts/migrate-sqlite-to-pg.mjs --pglite",
     "db:backup": "node scripts/backup-db.mjs",
+    "db:seed:demo": "node scripts/seed-flagship-demo.mjs",
     "admin:create": "node scripts/admin.mjs create",
     "admin:reset-password": "node scripts/admin.mjs reset-password",
     "admin:list": "node scripts/admin.mjs list",
-    "test:e2e": "node scripts/e2e.mjs"
+    "test:e2e": "playwright test",
+    "test:e2e:legacy": "node scripts/e2e.mjs",
+    "qa:screenshots": "node scripts/capture-qa.mjs",
+    "qa:demo-shots": "node scripts/capture-screenshots.mjs"
   },
   "engines": {
     "node": ">=20.9.0"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "better-sqlite3": "^11.8.1",
     "framer-motion": "^11.15.0",
     "gsap": "^3.12.7",
@@ -47,6 +54,8 @@
     "autoprefixer": "^10.4.20",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
+    "lighthouse": "^12.8.2",
+    "playwright": "^1.66.1",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3"

@@ -115,6 +115,32 @@ export const services: Service[] = [
     background: '#F5F3EE',
     foreground: '#141414',
     accent: '#F13D32'
+  },
+  {
+    id: 'seo',
+    number: '09',
+    short: 'SEO',
+    title: 'Search engine optimisation',
+    description:
+      'Technical health, useful content and a clear page structure so the right customer can find you when they are already looking.',
+    deliverables: ['Technical audit', 'Keyword & intent map', 'On-page fixes', 'Content plan'],
+    visual: 'leads',
+    background: '#E3E0D9',
+    foreground: '#141414',
+    accent: '#303CE9'
+  },
+  {
+    id: 'ai',
+    number: '10',
+    short: 'AI & automation',
+    title: 'AI and business automation',
+    description:
+      'Practical automation for the work that repeats. We connect the tools your team already uses and add AI only where it earns its place.',
+    deliverables: ['Workflow mapping', 'Assistant design', 'API integrations', 'Human handoff rules'],
+    visual: 'webapp',
+    background: '#141414',
+    foreground: '#F5F3EE',
+    accent: '#F13D32'
   }
 ];
 
@@ -137,7 +163,7 @@ export const serviceCategories: ServiceCategory[] = [
     name: 'Marketing & advertising',
     summary:
       'Social media, paid advertising, creative and lead generation. We build the attention first, then make sure the right people act on it.',
-    serviceIds: ['social', 'paid', 'leads', 'creative'],
+    serviceIds: ['social', 'paid', 'leads', 'creative', 'seo'],
     cta: 'Plan a campaign',
     ctaHref: '#contact'
   },
@@ -159,7 +185,7 @@ export const serviceCategories: ServiceCategory[] = [
     name: 'Applications & digital product design',
     summary:
       'Mobile apps and product interfaces that feel obvious to use. We design the journey and build the product around real behaviour.',
-    serviceIds: ['mobile', 'ux'],
+    serviceIds: ['mobile', 'ux', 'ai'],
     cta: 'Design a product',
     ctaHref: '#contact'
   }
@@ -183,7 +209,7 @@ export const projects: Project[] = [
     name: 'Aura',
     category: 'Concept — beauty & commerce',
     year: '2026',
-    image: '/assets/work/aura.jpg',
+    image: '/assets/work/aura-900.webp',
     alt: 'Amber skincare bottle on warm stone beside a sculptural orange form',
     summary: 'A quiet skincare ritual, translated into an editorial commerce world.',
     scope: 'Art direction · E-commerce · Content system',
@@ -194,7 +220,7 @@ export const projects: Project[] = [
     name: 'Orbit',
     category: 'Concept — fintech product',
     year: '2026',
-    image: '/assets/work/orbit.jpg',
+    image: '/assets/work/orbit-900.webp',
     alt: 'Laptop showing a cobalt financial dashboard in a warm studio',
     summary: 'A clearer way to see where money moves. Product design for a calmer finance app.',
     scope: 'Product strategy · UX/UI · Web app',
@@ -205,7 +231,7 @@ export const projects: Project[] = [
     name: 'Casa Lumen',
     category: 'Concept — hospitality',
     year: '2026',
-    image: '/assets/work/casa.jpg',
+    image: '/assets/work/casa-900.webp',
     alt: 'Boutique hotel lobby with an orange reception desk and cobalt chair',
     summary: 'A boutique stay with a strong sense of place, from first look to booked room.',
     scope: 'Identity · Website · Booking flow',
@@ -216,7 +242,7 @@ export const projects: Project[] = [
     name: 'Mesa',
     category: 'Concept — food & culture',
     year: '2026',
-    image: '/assets/work/restaurant.jpg',
+    image: '/assets/work/restaurant-900.webp',
     alt: 'Tandoori flatbread and drinks on a warmly lit restaurant table',
     summary: 'A neighbourhood restaurant with the confidence of a design house.',
     scope: 'Identity · Content · Ordering experience',
@@ -288,9 +314,11 @@ export const faq: { question: string; answer: string }[] = [
 ];
 
 export const studioEmail =
-  process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@scalekit.studio';
+  process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'hello@scalekit.in';
 
-export const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '';
+export const ownerEmail = 'mranurag0007@gmail.com';
+
+export const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '917800509636';
 
 export const whatsappHref = whatsappNumber
   ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi Scalekit, I would like to discuss a project.')}`

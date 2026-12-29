@@ -1,0 +1,18 @@
+import type { Metadata } from 'next';
+import PageIndex from '@/components/v2/PageIndex';
+
+export const metadata: Metadata = {
+  title: 'Industries',
+  description:
+    'Digital growth for restaurants, education, healthcare, real estate, retail, hospitality and ecommerce. Clear journeys built around how each business actually works.',
+  alternates: { canonical: '/industries/' },
+  openGraph: {
+    title: 'Industries — Scalekit',
+    description: 'Seven industries. One clear approach to growth.',
+    url: '/industries/'
+  }
+};
+
+export default function IndustriesIndexPage() {
+  return <PageIndex kind="industries" />;
+}

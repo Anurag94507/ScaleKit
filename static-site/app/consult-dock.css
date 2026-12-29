@@ -1,0 +1,64 @@
+/* Contact widget -------------------------------------------------------- */
+.v41-dock {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 16px;
+  background: #10131b;
+  color: #fff;
+  box-shadow: 0 16px 40px rgba(16, 19, 27, 0.32);
+  max-width: calc(100vw - 24px);
+}
+.v41-dock-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 2px 4px;
+  cursor: pointer;
+  text-align: left;
+}
+.v41-dock-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+}
+.v41-dock-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.v41-dock-main span:last-child { display: grid; gap: 1px; line-height: 1.15; }
+.v41-dock-main strong { font-size: 0.8rem; font-weight: 600; }
+.v41-dock-main small { font-size: 0.64rem; color: rgba(255, 255, 255, 0.6); }
+.v41-dock-ask {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.v41-dock-hide {
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 1rem;
+  line-height: 1;
+  padding: 4px;
+  cursor: pointer;
+}
+
+
+.v41-dock[hidden] { display: none !important; }
+@media (max-width: 640px) {
+  .v41-dock { right: 12px; bottom: 12px; }
+  .v41-dock-main small { display: none; }
+}

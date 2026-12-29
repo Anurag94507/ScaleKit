@@ -121,6 +121,12 @@ const SQLITE_COLUMN_UPGRADES: [table: string, column: string, ddl: string][] = [
   ['leads', 'timeline', 'TEXT'],
   ['leads', 'message', 'TEXT'],
   ['leads', 'follow_up_note', 'TEXT'],
+  ['leads', 'industry', 'TEXT'],
+  ['leads', 'demo_slug', 'TEXT'],
+  ['leads', 'service_slug', 'TEXT'],
+  ['leads', 'source_page', 'TEXT'],
+  ['leads', 'referrer', 'TEXT'],
+  ['leads', 'consent_at', 'TEXT'],
   ['profiles', 'email', 'TEXT'],
   ['profiles', 'password_hash', 'TEXT'],
   ['profiles', 'last_login_at', 'TEXT'],
@@ -173,6 +179,20 @@ function upgradeSqlite(db: Database.Database) {
       FROM leads l
       WHERE l.notes IS NOT NULL AND trim(l.notes) <> ''
         AND NOT EXISTS (SELECT 1 FROM lead_notes n WHERE n.lead_id = l.id);
+    CREATE TABLE IF NOT EXISTS demo_sessions (
+      id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE, scope TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'active', expires_at TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+    CREATE TABLE IF NOT EXISTS demo_state (
+      session_id TEXT NOT NULL, state_key TEXT NOT NULL, value TEXT NOT NULL,
+      updated_at TEXT NOT NULL, PRIMARY KEY (session_id, state_key)
+    );
+    CREATE TABLE IF NOT EXISTS contact_verifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, code_hash TEXT NOT NULL,
+      purpose TEXT NOT NULL DEFAULT 'contact', attempts INTEGER NOT NULL DEFAULT 0,
+      ip_hash TEXT, expires_at TEXT NOT NULL, consumed_at TEXT, created_at TEXT NOT NULL
+    );
     CREATE UNIQUE INDEX IF NOT EXISTS idx_inquiries_idempotency ON inquiries(idempotency_key) WHERE idempotency_key IS NOT NULL;
     CREATE UNIQUE INDEX IF NOT EXISTS idx_profiles_email ON profiles(email);
   `);

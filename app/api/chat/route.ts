@@ -172,7 +172,7 @@ async function handlePost(request: Request) {
     return NextResponse.json(
       {
         error:
-          'The assistant is having a moment. Please use the project brief or email hello@scalekit.studio.'
+          'The assistant is having a moment. Please use the project brief or email hello@scalekit.in.'
       },
       { status: 500 }
     );

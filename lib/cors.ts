@@ -13,11 +13,27 @@
  * middleware inlines process.env at build time, which breaks Docker builds
  * where PUBLIC_SITE_ORIGINS is only set at runtime.
  */
-export const PUBLIC_API_PATHS = ['/api/inquiry', '/api/chat', '/api/consultations', '/api/consultation', '/api/health'];
+export const PUBLIC_API_PATHS = [
+  '/api/inquiry',
+  '/api/chat',
+  '/api/consultations',
+  '/api/consultation',
+  '/api/demo/session',
+  '/api/demo/state',
+  '/api/demo/reset',
+  '/api/verify/email',
+  '/api/health',
+  '/api/portfolio'
+];
 
 // Known production frontend origin. Always allowed so a missing runtime
 // environment value cannot lock the deployed site out of its own API.
-const DEFAULT_PUBLIC_ORIGINS = ['https://scalekit.pages.dev'];
+const DEFAULT_PUBLIC_ORIGINS = [
+  'https://scalekit.in',
+  'https://www.scalekit.in',
+  'https://scalekit.pages.dev',
+  'https://scalekit-v2-preview.pages.dev'
+];
 
 function normalise(value: string): string | null {
   const trimmed = value.trim();
@@ -49,11 +65,22 @@ export function requestOrigin(request: Request): string | null {
   return normalise(origin);
 }
 
+/** True for a Cloudflare preview deployment of the Scalekit site. */
+function isScalekitPreview(origin: string): boolean {
+  try {
+    const url = new URL(origin);
+    return url.protocol === 'https:' && url.hostname.endsWith('.scalekit.pages.dev');
+  } catch {
+    return false;
+  }
+}
+
 /** True when the request comes from an allowed public site or the API's own origin. */
 export function originAllowed(request: Request): boolean {
   const origin = requestOrigin(request);
   if (!origin) return true; // server-to-server or non-browser client
   if (allowedOrigins().includes(origin)) return true;
+  if (isScalekitPreview(origin)) return true;
   try {
     const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
     if (!host) return false;
@@ -67,8 +94,8 @@ export function corsHeadersFor(request: Request): Record<string, string> {
   const origin = requestOrigin(request);
   const headers: Record<string, string> = {
     Vary: 'Origin',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Idempotency-Key',
+    'Access-Control-Allow-Methods': 'GET, POST, PUT, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Idempotency-Key, X-Demo-Token',
     'Access-Control-Max-Age': '600'
   };
   if (origin && originAllowed(request)) {
@@ -109,7 +136,7 @@ export function withPublicCors(handler: (request: Request) => Promise<Response>)
     let response: Response;
     try { response = await handler(request); }
     catch (error) {
-      console.error('[public-api] request failed', error instanceof Error ? error.message.slice(0, 200) : 'unknown');
+      console.error('[public-api] request failed', error instanceof Error ? error.message.slice(0,200) : 'unknown');
       return withHeaders(request, { error: 'Service is temporarily unavailable. Please try again shortly.' }, 503, { 'Cache-Control': 'no-store', 'Retry-After': '10' });
     }
     for (const [key, value] of Object.entries(corsHeadersFor(request))) {

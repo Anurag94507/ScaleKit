@@ -1,6 +1,10 @@
 'use client';
 
+import '@/app/chat.css';
+
 import { AnimatePresence, motion } from 'framer-motion';
+import { createPortal } from 'react-dom';
+import BrandMark from '@/components/experience/BrandMark';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiUrl } from '@/lib/api-base';
 import {
@@ -57,8 +61,8 @@ function makeId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export default function Chat() {
-  const [open, setOpen] = useState(false);
+export default function Chat({ startOpen = false, managed = false, onDismiss }: { startOpen?: boolean; managed?: boolean; onDismiss?: () => void }) {
+  const [open, setOpen] = useState(startOpen);
   const [lang, setLang] = useState<ChatLang>('en');
   const [messages, setMessages] = useState<Message[]>([welcome]);
   const [suggestions, setSuggestions] = useState(suggestionsByLang.en);
@@ -76,6 +80,12 @@ export default function Chat() {
   const inputRef = useRef<HTMLInputElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const slowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const closeChat = useCallback(() => {
+    setOpen(false);
+    onDismiss?.();
+    launcherRef.current?.focus();
+  }, [onDismiss]);
 
   // Keep the launcher clear of the project brief form.
   useEffect(() => {
@@ -130,7 +140,7 @@ export default function Chat() {
   useEffect(() => {
     if (open) {
       scrollToLatest();
-      const timer = setTimeout(() => inputRef.current?.focus(), 320);
+      const timer = setTimeout(() => { if (window.matchMedia('(max-width: 767px)').matches) panelRef.current?.querySelector<HTMLButtonElement>('.chat-close')?.focus({preventScroll:true}); else inputRef.current?.focus({preventScroll:true}); }, 200);
       return () => clearTimeout(timer);
     }
   }, [open, scrollToLatest]);
@@ -139,8 +149,7 @@ export default function Chat() {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setOpen(false);
-        launcherRef.current?.focus();
+        closeChat();
         return;
       }
       if (event.key !== 'Tab' || !panelRef.current) return;
@@ -162,7 +171,7 @@ export default function Chat() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open]);
+  }, [open, closeChat]);
 
   useEffect(() => {
     if (!open) return;
@@ -303,10 +312,10 @@ export default function Chat() {
     void send(input);
   }
 
-  return (
+  const content = (
     <>
       <AnimatePresence>
-        {!open && (
+        {!open && !managed && (
           <motion.button
             ref={launcherRef}
             type="button"
@@ -357,7 +366,7 @@ export default function Chat() {
           >
             <header className="chat-head">
               <div className="chat-avatar" aria-hidden="true">
-                <span>s</span>
+                <BrandMark />
                 <i />
               </div>
               <div className="chat-head-copy">
@@ -386,8 +395,7 @@ export default function Chat() {
                 className="chat-close"
                 aria-label="Close chat"
                 onClick={() => {
-                  setOpen(false);
-                  launcherRef.current?.focus();
+                  closeChat();
                 }}
               >
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7">
@@ -398,7 +406,7 @@ export default function Chat() {
 
             <div className="chat-context">
               <span>Independent digital growth studio</span>
-              <a href="#contact" onClick={() => setOpen(false)}>
+              <a href="/contact/" onClick={closeChat}>
                 Human support ↗
               </a>
             </div>
@@ -410,9 +418,7 @@ export default function Chat() {
                   className={`chat-message chat-message--${message.role}`}
                 >
                   {message.role === 'assistant' && (
-                    <span className="chat-message-mark" aria-hidden="true">
-                      s
-                    </span>
+                    <span className="chat-message-mark" aria-hidden="true"><BrandMark /></span>
                   )}
                   <div className="chat-bubble">
                     <p>{message.content}</p>
@@ -420,7 +426,7 @@ export default function Chat() {
                       <a
                         className="chat-cta"
                         href={message.cta.href}
-                        onClick={() => setOpen(false)}
+                        onClick={closeChat}
                       >
                         {message.cta.label}
                         <span aria-hidden="true">↗</span>
@@ -433,9 +439,7 @@ export default function Chat() {
               {typing && (
                 <>
                   <div className="chat-message chat-message--assistant">
-                    <span className="chat-message-mark" aria-hidden="true">
-                      s
-                    </span>
+                    <span className="chat-message-mark" aria-hidden="true"><BrandMark /></span>
                     <div
                       className="chat-bubble chat-bubble--typing"
                       aria-label={slow ? 'Assistant is starting up' : 'Assistant is typing'}
@@ -516,4 +520,5 @@ export default function Chat() {
       </AnimatePresence>
     </>
   );
+  return typeof document !== "undefined" ? createPortal(content, document.body) : null;
 }

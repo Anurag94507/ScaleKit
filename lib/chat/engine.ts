@@ -152,7 +152,7 @@ function localReply(text: string, lang: ChatLang) {
       pricing:
         'Pricing depends on scope rather than a universal package. The fastest path is the project brief: tell us what you need, your budget range and when you want to start. The studio will reply with a clear scope and proposal.',
       human:
-        'I can get you to a person. Send the project brief and a human at the studio will review it, or email hello@scalekit.studio. I can also help shape the brief here first.',
+        'I can get you to a person. Send the project brief and a human at the studio will review it, or email hello@scalekit.in / call +91 7800509636. I can also help shape the brief here first.',
       fallback:
         'I can help with services, process, fit and starting a brief. Tell me what you are building, or choose a starting point and I will point you in the right direction.',
       thanks: 'Any time. If you want, I can help you turn the idea into a useful brief.',
@@ -170,7 +170,7 @@ function localReply(text: string, lang: ChatLang) {
       pricing:
         'कीमत काम के दायरे पर निर्भर करती है, इसलिए हम एक सार्वभौमिक पैकेज नहीं देते। प्रोजेक्ट ब्रीफ भेजिए: क्या चाहिए, बजट रेंज और शुरुआत कब करनी है। स्टूडियो साफ़ स्कोप और प्रस्ताव के साथ जवाब देगा।',
       human:
-        'मैं आपको टीम से जोड़ सकता हूँ। प्रोजेक्ट ब्रीफ भेजिए या hello@scalekit.studio पर ईमेल कीजिए। पहले मैं यहाँ ब्रीफ बनाने में भी मदद कर सकता हूँ।',
+        'मैं आपको टीम से जोड़ सकता हूँ। प्रोजेक्ट ब्रीफ भेजिए या hello@scalekit.in पर ईमेल कीजिए। पहले मैं यहाँ ब्रीफ बनाने में भी मदद कर सकता हूँ।',
       fallback:
         'मैं सेवाओं, प्रक्रिया, फिट और ब्रीफ शुरू करने में मदद कर सकता हूँ। बताइए आप क्या बना रहे हैं।',
       thanks: 'कोई बात नहीं। चाहें तो मैं इसे एक उपयोगी ब्रीफ में बदलने में मदद कर सकता हूँ।',
@@ -188,7 +188,7 @@ function localReply(text: string, lang: ChatLang) {
       pricing:
         'Pricing scope par depend karti hai, ek universal package nahi hota. Project brief bhejiye: kya chahiye, budget range aur start kab karna hai. Studio clear scope aur proposal ke saath reply karega.',
       human:
-        'Main aapko team se connect kar sakta hoon. Project brief bhejiye ya hello@scalekit.studio par email kariye. Pehle main yahin brief shape karne mein help kar sakta hoon.',
+        'Main aapko team se connect kar sakta hoon. Project brief bhejiye ya hello@scalekit.in par email kariye ya +91 7800509636 par call karein. Pehle main yahin brief shape karne mein help kar sakta hoon.',
       fallback:
         'Main services, process, fit aur brief start karne mein help kar sakta hoon. Bataiye aap kya bana rahe hain.',
       thanks: 'Koi baat nahi. Chahein to main ise ek useful brief mein badalne mein help kar sakta hoon.',
@@ -459,11 +459,11 @@ async function geminiReply(
   const models = getGeminiModelChain();
   let last: GeminiAttempt | null = null;
 
-  const deadline = Date.now() + 9500;
+  const deadline = Date.now() + 4000;
   for (const model of models) {
     const remaining = deadline - Date.now();
     if (remaining < 1200) break;
-    const attempt = await geminiAttempt(model, systemInstruction, contents, Math.min(4500, remaining));
+    const attempt = await geminiAttempt(model, systemInstruction, contents, Math.min(2500, remaining));
     // Never store prompts, replies, emails or keys in diagnostics.
     await recordLlmDiagnostic({
       provider: 'gemini',
@@ -519,7 +519,7 @@ async function llmReply(
   ).replace(/\/+$/, '');
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5_000);
+  const timer = setTimeout(() => controller.abort(), 2_000);
   const started = Date.now();
 
   try {
@@ -658,10 +658,13 @@ export async function generateChatReply(input: {
 
   // Highly-specific demo questions are grounded in approved studio knowledge and
   // do not need a remote model. Open-ended conversations still use Gemini.
-  if (['pharmacy','college'].includes(local.intent) && specialistAnswer(local.intent, detectedLang)) {
+  const explicitIntent = specialtyIntent(input.text) || intentInfo?.intent;
+  const simpleQuestion = input.history.length === 0 && input.text.length <= 160 && !/\b(compare|difference|versus|why|how exactly|explain|integrat|custom|instead|but|multiple)\b/i.test(input.text);
+  const fastIntent = ['greeting', 'thanks', 'pricing', 'services', 'process', 'portfolio'].includes(local.intent);
+  if (simpleQuestion && (fastIntent || (explicitIntent === local.intent && Boolean(specialistAnswer(local.intent, detectedLang))))) {
     return { reply: local.reply, intent: local.intent, lang: detectedLang, engine: 'studio',
       provider: 'local', model: null, fallbackReason: null, suggestions: local.suggestions,
-      cta: { label: 'Explore live demo', href: local.intent === 'pharmacy' ? '/demos/medinova/' : '/demos/aurevia/' }, handoff: false };
+      cta: local.intent === 'pharmacy' || local.intent === 'college' ? { label: 'Explore live demo', href: local.intent === 'pharmacy' ? '/demos/medinova/' : '/demos/aurevia/' } : withCta(local.intent), handoff: false };
   }
 
   // 1) Gemini (configured model, then fallback chain)

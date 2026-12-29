@@ -2,9 +2,10 @@ import { projects, type Project } from '@/lib/content';
 
 type Props = {
   items?: Project[];
+  compact?: boolean;
 };
 
-export default function Work({ items }: Props) {
+export default function Work({ items, compact = false }: Props) {
   // Published database entries when available, otherwise the built-in concepts.
   const list = items && items.length ? items : projects;
 
@@ -71,31 +72,43 @@ export default function Work({ items }: Props) {
           ))}
         </div>
 
-        <div className="portfolio-end" data-reveal>
-          <div>
-            <p className="eyebrow eyebrow--light">
-              <span>Next</span> Your brand
-            </p>
-            <h3 className="display">
-              This could be
-              <br />
-              the good one.
-            </h3>
+        {!compact ? (
+          <div className="portfolio-end" data-reveal>
+            <div>
+              <p className="eyebrow eyebrow--light">
+                <span>Next</span> Your brand
+              </p>
+              <h3 className="display">
+                This could be
+                <br />
+                the good one.
+              </h3>
+            </div>
+            <div className="portfolio-end-side">
+              <p>
+                Bring us a real problem. We will reply with a point of view, a
+                clear scope and a sensible next step.
+              </p>
+              <a href="#contact" className="btn btn-light">
+                <span>Start a project</span>
+                <span className="btn-arrow" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+              <p className="portfolio-end-note">Real client work. Shared only with permission.</p>
+            </div>
           </div>
-          <div className="portfolio-end-side">
-            <p>
-              Bring us a real problem. We will reply with a point of view, a
-              clear scope and a sensible next step.
-            </p>
-            <a href="#contact" className="btn btn-light">
+        ) : (
+          <div className="v2-worklab-cta" data-reveal>
+            <a href="#contact" className="v2-btn v2-btn--primary">
               <span>Start a project</span>
-              <span className="btn-arrow" aria-hidden="true">
-                ↗
-              </span>
+              <span className="v2-btn-arrow" aria-hidden="true">↗</span>
             </a>
-            <p className="portfolio-end-note">Real client work. Shared only with permission.</p>
+            <a href="/services" className="v2-text-link">
+              Explore services <span aria-hidden="true">↗</span>
+            </a>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

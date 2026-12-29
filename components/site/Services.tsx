@@ -26,7 +26,7 @@ export default function Services() {
             <span>02</span> Capabilities
           </p>
           <p className="section-top-note">
-            Three practices. Eight disciplines.
+            Three practices. Ten disciplines.
             <br />
             One joined-up studio.
           </p>
@@ -44,8 +44,8 @@ export default function Services() {
               advertising, websites and e-commerce, and applications and product
               design. Open any discipline to see what it includes.
             </p>
-            <a className="text-link" href="#contact">
-              Not sure where to start? Tell us the goal
+                          <a className="text-link" href="/services">
+              Explore every service in detail
               <span aria-hidden="true">↗</span>
             </a>
           </div>

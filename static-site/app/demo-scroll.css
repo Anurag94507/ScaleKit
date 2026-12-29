@@ -1,0 +1,33 @@
+/* Only the existing industry demo pages opt in. No change to layout, data,
+   colour palette, navigation, route, or controls. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-demo][data-sk-scroll="on"] [data-sk-motion] {
+    translate: var(--sk-x, 0px) var(--sk-y, 0px);
+    scale: var(--sk-scale, 1);
+    opacity: var(--sk-alpha, 1);
+  }
+  [data-demo][data-sk-scroll="on"] [data-sk-motion="hero-media"],
+  [data-demo][data-sk-scroll="on"] [data-sk-motion="photo"] {
+    transform-origin: center center;
+  }
+  [data-demo][data-sk-scroll="on"] :is([data-sk-motion="card"],[data-sk-motion="heading"]):focus-within {
+    translate: none;
+    opacity: 1;
+  }
+  /* Layered hero photos and gallery frames stay within their original crop. */
+  [data-demo][data-sk-scroll="on"] :is(.mn-hero-media,.dxs-hero-img,.dxc-hero-img,.dxc-hero-product,.dxe-hero-media figure,.av-gallery figure,.dxr-story-img,.dxs-gallery-a,.dxs-gallery-b,.dxs-gallery-c) {
+    overflow: hidden;
+  }
+  [data-demo][data-sk-scroll="on"] .dx-topbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: #6982ff;
+    transform: scaleX(var(--sk-demo-progress, 0));
+    transform-origin: left;
+    pointer-events: none;
+  }
+}

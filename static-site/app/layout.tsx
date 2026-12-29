@@ -2,37 +2,43 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import localFont from 'next/font/local';
 import '../../app/globals.css';
-import '../../app/sections.css';
-import '../../app/work-contact.css';
-import '../../app/chat.css';
 import '../../app/responsive.css';
-import '../../app/upgrade.css';
-import '../../app/experience.css';
-import SmoothScroll from '@/components/motion/SmoothScroll';
+import './v2.css';
+import './experience-x.css';
+import './v4.css';
+import './consult-dock.css';
+import './brand-refresh.css';
+import ConsultLauncher from '@/components/experience/ConsultLauncher';
+import LazyChat from '@/components/site/LazyChat';
 
 // Font files are stored in public/fonts (SIL Open Font License, see the
 // license files there). The static build never fetches Google Fonts.
 const displayFont = localFont({
   src: [
-    { path: '../../public/fonts/plus-jakarta-sans-latin-500-normal.woff2', weight: '500', style: 'normal' },
-    { path: '../../public/fonts/plus-jakarta-sans-latin-600-normal.woff2', weight: '600', style: 'normal' },
-    { path: '../../public/fonts/plus-jakarta-sans-latin-700-normal.woff2', weight: '700', style: 'normal' },
-    { path: '../../public/fonts/plus-jakarta-sans-latin-800-normal.woff2', weight: '800', style: 'normal' }
+    { path: '../../public/fonts/manrope-latin-600-normal.woff2', weight: '600', style: 'normal' },
+    { path: '../../public/fonts/manrope-latin-700-normal.woff2', weight: '700', style: 'normal' }
   ],
-  display: 'swap',
+  // optional avoids a late font swap that pushes the hero stage down (CLS).
+  display: 'optional',
   variable: '--font-display'
 });
 
 const bodyFont = localFont({
   src: [
-    { path: '../../public/fonts/manrope-latin-400-normal.woff2', weight: '400', style: 'normal' },
-    { path: '../../public/fonts/manrope-latin-500-normal.woff2', weight: '500', style: 'normal' },
-    { path: '../../public/fonts/manrope-latin-600-normal.woff2', weight: '600', style: 'normal' },
-    { path: '../../public/fonts/manrope-latin-700-normal.woff2', weight: '700', style: 'normal' },
-    { path: '../../public/fonts/manrope-latin-800-normal.woff2', weight: '800', style: 'normal' }
+    { path: '../../public/fonts/inter-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../../public/fonts/inter-latin-600-normal.woff2', weight: '600', style: 'normal' }
+  ],
+  display: 'optional',
+  variable: '--font-body'
+});
+
+const serifFont = localFont({
+  src: [
+    { path: '../../public/fonts/instrument-serif-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../../public/fonts/instrument-serif-latin-400-italic.woff2', weight: '400', style: 'italic' }
   ],
   display: 'swap',
-  variable: '--font-body'
+  variable: '--font-serif'
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.pages.dev';
@@ -47,63 +53,42 @@ const contentSecurityPolicy = [
   "font-src 'self' data:",
   `connect-src 'self' https:${apiBase ? ` ${apiBase}` : ''} https://wa.me`,
   "worker-src 'self' blob:",
-  "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'"
 ].join('; ');
 
+const brandTitle = 'ScaleKit India | Website Development, Mobile Apps & Meta Ads';
+const brandDescription = 'ScaleKit is an India-based digital growth studio led by Anurag Mishra. Website development, mobile app development, Meta Ads, inventory management, POS billing, college ERP and business automation. Explore project case studies and live industry demos.';
+const shareImage = {
+  url: '/images/social/scalekit-india-share-v52.jpg',
+  width: 1200,
+  height: 630,
+  alt: 'ScaleKit — Build Better. Grow Faster. Websites, mobile apps and Meta Ads.'
+};
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: {
-    default: 'Scalekit — Independent digital growth studio',
-    template: '%s — Scalekit'
-  },
-  description:
-    'Scalekit is an independent digital growth studio. Brand, social, paid media, websites and digital products — made to be felt and built to perform.',
-  keywords: [
-    'digital agency',
-    'brand studio',
-    'social media marketing',
-    'Meta Ads',
-    'Google Ads',
-    'web development',
-    'app development',
-    'UI UX design'
-  ],
+  title: { default: brandTitle, template: '%s | ScaleKit' },
+  description: brandDescription,
+  applicationName: 'ScaleKit',
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large' } },
   alternates: { canonical: '/' },
   openGraph: {
-    type: 'website',
-    url: '/',
-    siteName: 'Scalekit',
-    title: 'Scalekit — Get seen. Get chosen.',
-    description:
-      'An independent digital growth studio for brands with somewhere to go. Strategy, design, media and engineering under one roof.',
-    images: [
-      {
-        url: '/assets/hero-ribbon.jpg',
-        width: 880,
-        height: 1184,
-        alt: 'Glossy coral ribbon sculpture in a cobalt studio'
-      }
-    ]
+    type: 'website', url: '/', siteName: 'ScaleKit',
+    title: brandTitle, description: brandDescription, images: [shareImage],
+    locale: 'en_IN'
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Scalekit — Get seen. Get chosen.',
-    description: 'An independent digital growth studio for brands with somewhere to go.',
-    images: ['/assets/hero-ribbon.jpg']
+    card: 'summary_large_image', title: brandTitle, description: brandDescription,
+    images: [shareImage.url]
   },
-  icons: {
-    icon: '/icon.svg',
-    shortcut: '/icon.svg'
-  }
+  icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/images/scalekit-logo.png', sizes: '192x192', type: 'image/png' }], shortcut: '/favicon.ico', apple: '/images/scalekit-logo.png' }
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#F5F3EE',
+  themeColor: '#10131B',
   colorScheme: 'light'
 };
 
@@ -113,18 +98,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${displayFont.variable} ${bodyFont.variable}`}>
+    <html lang="en" className={`${displayFont.variable} ${bodyFont.variable} ${serifFont.variable}`}>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy} />
-        {/* Runtime backend address, so the API URL can change without a rebuild. */}
-        <Script src="/runtime-config.js" strategy="beforeInteractive" />
+        {/* Runtime backend address: inlined so it costs no extra request or
+            blocking script. Change NEXT_PUBLIC_API_BASE_URL to point elsewhere. */}
+        <script dangerouslySetInnerHTML={{ __html: `window.__SCALEKIT_API_BASE__=${JSON.stringify(apiBase)};` }} />
+        <Script src="/runtime-config.js" strategy="lazyOnload" />
+        <link rel="preload" as="image" href="/assets/demos/shots/medinova-desktop.webp" fetchPriority="high" />
       </head>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <SmoothScroll />
         {children}
+        <ConsultLauncher />
+        <LazyChat />
       </body>
     </html>
   );

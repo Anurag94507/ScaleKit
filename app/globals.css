@@ -3,20 +3,20 @@
 @tailwind utilities;
 
 :root {
-  --ivory: #F5F3EE;
+  --ivory: #F8F6F0;
   --paper: #ffffff;
-  --ink: #141414;
-  --cobalt: #303CE9;
+  --ink: #10131B;
+  --cobalt: #3455EB;
   --orange: #F13D32;
   --stone: #E3E0D9;
   --mist: #e8eaff;
   --muted: #6c6a62;
-  --line: rgba(20, 20, 20, 0.16);
-  --line-light: rgba(245, 243, 238, 0.2);
+  --line: rgba(16, 19, 27, 0.16);
+  --line-light: rgba(248, 246, 240, 0.2);
   --gutter: clamp(20px, 4vw, 64px);
   --nav-h: 74px;
-  --display: var(--font-display), 'Plus Jakarta Sans', 'Manrope', ui-sans-serif, system-ui, sans-serif;
-  --body: var(--font-body), 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --display: var(--font-display), 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --body: var(--font-body), 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
 * {

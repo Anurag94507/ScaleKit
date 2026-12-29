@@ -10,6 +10,85 @@ Next.js 15 application for **Scalekit**, an independent digital growth studio. I
 
 ---
 
+## Scalekit 3.0 — digital experience studio and demo platform
+
+The frontend now includes the 3.0 experience layer and a seven-platform Live Experience Centre.
+
+### What is included
+
+- **Cinematic homepage** (`static-site/app/page.tsx`): R3F hero, GSAP scroll sections, adaptive navigation,
+  selected work, capability accordion, AI & automation section, process loop, project cost estimator,
+  six-step project planner, chatbot and footer.
+- **Experience Centre** (`/demos/`): seven demo worlds with desktop and phone previews, feature lists and
+  direct access. All interactions run locally; each visitor gets an isolated browser demo session.
+- **MediNova** (`/demos/medinova/`): customer storefront, medicine search and filters, Rx labelling, cart,
+  demo checkout, order tracking, Pharmacy OS dashboard, smart POS with GST and batch allocation, invoice
+  with print/PDF, prescription review queue, batch-level inventory, suppliers, expenses, audit log and
+  rules-based analytics (clearly labelled — no AI model is connected).
+- **Aurevia** (`/demos/aurevia/`): university public site, four-step admission application with application ID,
+  admin ERP with CSV exports, faculty attendance and marks desk, student portal (attendance, timetable,
+  results, fees, library, hostel, placements, grounded campus assistant).
+- **Five industry demos**: restaurant, gym, salon, real estate and e-commerce — each with its own art
+  direction and working local interactions.
+- **Planner and CRM**: the existing inquiry API, chatbot, admin dashboard, lead notes and CSV export are
+  preserved. The new estimator attaches its scope to the same planner.
+
+### Database migrations
+
+The server-backed version of both flagship demos has a complete PostgreSQL schema:
+
+| Migration | Contents |
+| --- | --- |
+| `supabase/migrations/20261226090000_demo_sessions.sql` | Demo sessions, seed provenance, rate events, session reset function, RLS |
+| `supabase/migrations/20261226090100_pharmacy.sql` | 17 pharmacy tables, indexes, constraints, FEFO sale function, RLS |
+| `supabase/migrations/20261226090200_university.sql` | 31 university tables, indexes, constraints, admission and mark functions, RLS |
+
+Apply them with the Supabase SQL editor or CLI (in filename order), after the existing platform
+migrations. All demo tables are keyed by `session_id`; the public API role never gets direct table access.
+
+Seed a server demo session (requires `DATABASE_URL`):
+
+```bash
+npm run db:seed:demo -- --scope all --hours 8
+```
+
+The command prints an opaque session token once. Only its SHA-256 hash is stored. Keep the token in the
+environment of the demo API, never in the repository. The static preview does not need this: it seeds the
+same records in `components/demos/{pharmacy,university}/data.ts` and keeps them in browser storage.
+
+### Demo access and reset
+
+- Open `/demos/` and choose a platform, or go directly to `/demos/medinova/` and `/demos/aurevia/`.
+- Use the role/view switcher in each flagship: storefront ↔ Pharmacy OS; University, Admissions, Student,
+  Faculty and Admin ERP.
+- **Reset demo** clears the browser session and starts from the seeded records.
+- Tests to try:
+  1. Add two medicines, check out, open Pharmacy OS, advance the order, open the invoice.
+  2. Apply to Aurevia, open Admin ERP, admit the application, then open the Student portal.
+  3. In Faculty, save attendance and a mark for Ishita Rao, then check the Student portal.
+
+### Local commands
+
+```bash
+npm run dev                 # full-stack app on 127.0.0.1:3000
+npm run typecheck           # TypeScript
+npm run lint                # ESLint
+npm run build               # production build
+npm run build:preview       # static Cloudflare preview build into cloudflare-preview/
+npm run db:seed:demo -- --scope all
+```
+
+### Deployment notes
+
+- Preview build: `PREVIEW_SITE_URL=https://feat-scalekit-2-0-redesign.scalekit-v2-preview.pages.dev npm run build:preview`
+- Deploy only when approved: `npx wrangler pages deploy cloudflare-preview --project-name scalekit-v2-preview`
+- The static site needs no server for demos. `NEXT_PUBLIC_API_BASE_URL` points the planner and chatbot to the API.
+- Custom domain: add it in Cloudflare Pages → Custom domains, then set `NEXT_PUBLIC_SITE_URL` and rebuild.
+- Backups: use Supabase scheduled backups for PostgreSQL; `npm run db:backup` covers the SQLite fallback.
+- Full feature checklist, test results and remaining limitations: `SCALEKIT_3.0.md`.
+
+---
+
 ## 1. Local development
 
 Requirements: Node.js 20.9 or newer, npm.

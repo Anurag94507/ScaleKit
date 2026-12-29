@@ -9,7 +9,7 @@ export default function Footer() {
       <div className="container">
         <div className="footer-top">
           <div className="footer-brand">
-            <a href="#top" className="brand brand--footer" aria-label="Scalekit home">
+            <a href="/#top" className="brand brand--footer" aria-label="Scalekit home">
               <span className="brand-mark" aria-hidden="true">
                 <span>s</span>
               </span>
@@ -29,7 +29,7 @@ export default function Footer() {
             <div className="footer-col">
               <span className="footer-col-title">Explore</span>
               {navLinks.map((link) => (
-                <a key={link.href} href={link.href}>
+                <a key={link.href} href={`/${link.href}`}>
                   {link.label}
                 </a>
               ))}
@@ -37,7 +37,7 @@ export default function Footer() {
             <div className="footer-col">
               <span className="footer-col-title">Practice</span>
               {services.slice(0, 5).map((service) => (
-                <a key={service.id} href="#services">
+                <a key={service.id} href="/services">
                   {service.short}
                 </a>
               ))}
@@ -50,7 +50,7 @@ export default function Footer() {
                   WhatsApp ↗
                 </a>
               ) : (
-                <a href="#contact">Project brief ↗</a>
+                <a href="/#contact">Project brief ↗</a>
               )}
               <span className="footer-location">India · Working worldwide</span>
               <a href="/privacy">Privacy notice</a>
@@ -58,14 +58,10 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="footer-wordmark display" aria-hidden="true">
-          scalekit<span>.</span>
-        </div>
-
         <div className="footer-bottom">
           <span>© {year} Scalekit. All rights reserved.</span>
           <span className="footer-bottom-mid">Concept projects are labelled. Real results are never invented.</span>
-          <a href="#top">Back to top ↑</a>
+          <a href="/#top">Back to top ↑</a>
         </div>
       </div>
     </footer>

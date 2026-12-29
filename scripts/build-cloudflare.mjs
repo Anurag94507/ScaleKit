@@ -19,12 +19,14 @@ import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { enhanceExportSeo } from './seo-export.mjs';
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
 const staticDir = path.join(root, 'static-site');
 const exportDir = path.join(staticDir, 'out');
-const deployDir = path.join(root, 'cloudflare-deploy');
+const deployDir = path.resolve(root, process.env.CF_OUT_DIR || 'cloudflare-deploy');
+const zipPath = path.resolve(root, process.env.CF_ZIP_NAME || 'scalekit-cloudflare.zip');
 
 const siteUrl = (process.env.SITE_URL || 'https://scalekit.pages.dev').replace(/\/+$/, '');
 const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || '').replace(/\/+$/, '');
@@ -75,7 +77,7 @@ fs.cpSync(exportDir, deployDir, { recursive: true });
 fs.rmSync(path.join(deployDir, '.htaccess'), { force: true });
 
 // Public assets and the favicon come from the main project.
-for (const item of ['assets', 'fonts', 'icon.svg', 'favicon.ico']) {
+for (const item of ['assets', 'fonts', 'images', 'icon.svg', 'favicon.ico']) {
   const from = path.join(root, 'public', item);
   if (fs.existsSync(from)) {
     fs.cpSync(from, path.join(deployDir, item), { recursive: true });
@@ -92,13 +94,35 @@ fs.writeFileSync(
 
 fs.writeFileSync(
   path.join(deployDir, 'robots.txt'),
-  `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
+  `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin/\n\nUser-agent: OAI-SearchBot\nAllow: /\nDisallow: /api/\nDisallow: /admin/\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
   'utf8'
 );
 
+// Sitemap is generated from the exported HTML so new service and industry
+// pages can never be forgotten. Utility pages are excluded.
+const sitemapFiles = walk(deployDir).filter((file) => file.endsWith('.html'));
+enhanceExportSeo(deployDir, siteUrl, sitemapFiles);
+const sitemapUrls = sitemapFiles
+  .map((file) => {
+    const relative = path.relative(deployDir, file).split(path.sep).join('/');
+    if (relative === '404.html' || relative.startsWith('404/') || relative.startsWith('_')) return null;
+    if (relative === 'index.html') return '/';
+    if (relative.endsWith('/index.html')) return `/${relative.slice(0, -'index.html'.length)}`;
+    return `/${relative}`;
+  })
+  .filter(Boolean)
+  .sort((a, b) => (a === '/' ? -1 : b === '/' ? 1 : a.localeCompare(b)));
+const today = new Date().toISOString().slice(0, 10);
+const sitemapEntries = sitemapUrls
+  .map((url) => {
+    const priority = url === '/' ? '1.0' : url === '/privacy/' ? '0.3' : '0.8';
+    const changefreq = url === '/' || url.startsWith('/services') || url.startsWith('/industries') ? 'monthly' : 'yearly';
+    return `  <url>\n    <loc>${siteUrl}${url}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+  })
+  .join('\n');
 fs.writeFileSync(
   path.join(deployDir, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${siteUrl}/</loc>\n    <changefreq>monthly</changefreq>\n    <priority>1.0</priority>\n  </url>\n  <url>\n    <loc>${siteUrl}/privacy/</loc>\n    <changefreq>yearly</changefreq>\n    <priority>0.3</priority>\n  </url>\n</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`,
   'utf8'
 );
 
@@ -141,7 +165,6 @@ const LIMIT_PER_FILE = 25 * 1024 * 1024; // Cloudflare Pages: 25 MB per file
 if (largest.bytes > LIMIT_PER_FILE) fail(`A file is larger than 25 MB: ${largest.file}`);
 
 // Zip for upload.
-const zipPath = path.join(root, 'scalekit-cloudflare.zip');
 fs.rmSync(zipPath, { force: true });
 
 let zipped = false;

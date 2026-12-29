@@ -14,32 +14,44 @@ const JourneyCanvas = dynamic(() => import('@/components/scene/JourneyCanvas'), 
 
 const chapters = [
   {
-    label: 'Attract',
+    label: 'Attention',
     index: '01',
     title: 'Make them stop.',
-    copy: 'A sharp point of view, a visual world and a reason to look twice. Campaigns earn the first look.'
+    copy: 'A social campaign with a sharp point of view. Scroll-freezing creative, a clear promise and a reason to look twice.'
   },
   {
-    label: 'Convert',
+    label: 'Engagement',
     index: '02',
-    title: 'Make them choose.',
-    copy: 'Media, message and product aligned around one decision. The path from interest to action stays clear.'
+    title: 'Make them lean in.',
+    copy: 'The ad becomes a funnel: useful content, a considered landing experience and a conversation that answers real questions.'
   },
   {
-    label: 'Return',
+    label: 'Conversion',
     index: '03',
-    title: 'Make it last.',
-    copy: 'Product behaviour feeds the next campaign, and the next campaign feeds the product. One loop that keeps learning.'
+    title: 'Make them choose.',
+    copy: 'A premium website or storefront where the offer, proof and next step line up. Interest turns into a deliberate action.'
+  },
+  {
+    label: 'Product',
+    index: '04',
+    title: 'Make it real.',
+    copy: 'The same system becomes a mobile product: fast, familiar screens that keep working after the campaign ends.'
+  },
+  {
+    label: 'Growth',
+    index: '05',
+    title: 'Make it compound.',
+    copy: 'Analytics close the loop. Product behaviour feeds the next campaign, and the next campaign makes the product sharper.'
   }
 ];
 
 const INTRO_START = 0.02;
 const INTRO_END = 0.1;
 const CHAPTER_START = 0.09;
-const CHAPTER_STEP = 0.225;
+const CHAPTER_STEP = 0.142;
 // Chapters overlap at their edges, so one is always visible while scrolling.
-const CHAPTER_LEN = 0.33;
-const PORTAL_START = 0.84;
+const CHAPTER_LEN = 0.225;
+const PORTAL_START = 0.9;
 
 function smoothstep(min: number, max: number, value: number) {
   const x = Math.min(1, Math.max(0, (value - min) / (max - min)));
@@ -68,6 +80,7 @@ export default function BrandJourney() {
   const portalCopy = useRef<HTMLDivElement>(null);
   const progressBar = useRef<HTMLSpanElement>(null);
   const chapterRefs = useRef<(HTMLElement | null)[]>([]);
+  const sceneRefs = useRef<(HTMLElement | null)[]>([]);
   const railRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const progress = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
@@ -151,6 +164,18 @@ export default function BrandJourney() {
         element.classList.toggle('is-active', index === nearest);
       });
 
+      sceneRefs.current.forEach((element, index) => {
+        if (!element) return;
+        const start = CHAPTER_START + index * CHAPTER_STEP;
+        const end = start + CHAPTER_LEN;
+        const enter = smoothstep(start, start + 0.04, p);
+        const exit = 1 - smoothstep(end - 0.03, end, p);
+        const visibility = Math.min(enter, exit);
+        element.style.opacity = visibility.toFixed(3);
+        element.style.transform = `translate3d(0, ${((1 - visibility) * 24).toFixed(2)}px, 0) scale(${(0.96 + visibility * 0.04).toFixed(3)})`;
+        element.style.pointerEvents = visibility > 0.55 ? 'auto' : 'none';
+      });
+
       if (progressBar.current) {
         progressBar.current.style.transform = `scaleY(${Math.max(0.015, p)})`;
       }
@@ -189,7 +214,7 @@ export default function BrandJourney() {
   const goToChapter = (index: number) => {
     const el = section.current;
     if (!el) return;
-    const targetProgress = CHAPTER_START + index * CHAPTER_STEP + 0.13;
+    const targetProgress = CHAPTER_START + index * CHAPTER_STEP + 0.11;
     const sectionTop = el.getBoundingClientRect().top + window.scrollY;
     const top = sectionTop + targetProgress * (el.offsetHeight - window.innerHeight);
     if (window.__scalekitScrollTo) {
@@ -212,6 +237,98 @@ export default function BrandJourney() {
       </noscript>
       <div className="journey-stage" ref={stage}>
         <div className="journey-atmosphere" aria-hidden="true" />
+        <div className="journey-scenes" aria-hidden="true">
+          <div className="journey-scene journey-scene--ad" ref={(node) => { sceneRefs.current[0] = node; }}>
+            <div className="journey-scene-card journey-scene-card--social">
+              <div className="journey-scene-top">
+                <span className="journey-scene-avatar">m</span>
+                <div>
+                  <strong>Mesa</strong>
+                  <span>Sponsored</span>
+                </div>
+              </div>
+              <img src="/assets/work/restaurant.jpg" alt="" width="1400" height="1050" loading="lazy" />
+              <p>A neighbourhood table worth the detour.</p>
+              <div className="journey-scene-actions">
+                <span>Like</span>
+                <span>Comment</span>
+                <span>Share</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="journey-scene journey-scene--funnel" ref={(node) => { sceneRefs.current[1] = node; }}>
+            <div className="journey-scene-card journey-scene-card--funnel">
+              <span className="journey-scene-kicker">Engagement</span>
+              <div className="journey-funnel">
+                <div style={{ width: '100%' }}><span>Attention</span><i>Attracted</i></div>
+                <div style={{ width: '76%' }}><span>Interest</span><i>Engaged</i></div>
+                <div style={{ width: '52%' }}><span>Intent</span><i>Qualified</i></div>
+                <div style={{ width: '34%' }}><span>Action</span><i>Briefed</i></div>
+              </div>
+            </div>
+          </div>
+
+          <div className="journey-scene journey-scene--store" ref={(node) => { sceneRefs.current[2] = node; }}>
+            <div className="journey-scene-card journey-scene-card--store">
+              <div className="journey-browser-bar">
+                <span />
+                <span />
+                <span />
+                <em>aura.skin</em>
+              </div>
+              <div className="journey-store-hero">
+                <img src="/assets/work/aura.jpg" alt="" width="1400" height="1050" loading="lazy" />
+                <div>
+                  <span>New edit</span>
+                  <strong>Start slower.</strong>
+                  <small>A simple ritual for skin that has to live in the real world.</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="journey-scene journey-scene--product" ref={(node) => { sceneRefs.current[3] = node; }}>
+            <div className="journey-phone" aria-label="Illustrative mobile app preview">
+              <div className="journey-phone-notch" />
+              <div className="journey-phone-screen">
+                <div className="journey-phone-top">
+                  <span>Good morning</span>
+                  <i />
+                </div>
+                <div className="journey-phone-card">
+                  <span>Primary task</span>
+                  <strong>One clear next step</strong>
+                </div>
+                <div className="journey-phone-row"><i /><span /></div>
+                <div className="journey-phone-row"><i /><span /></div>
+                <div className="journey-phone-tabs">
+                  <i />
+                  <i className="is-active" />
+                  <i />
+                  <i />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="journey-scene journey-scene--growth" ref={(node) => { sceneRefs.current[4] = node; }}>
+            <div className="journey-scene-card journey-scene-card--analytics">
+              <span className="journey-scene-kicker">Growth</span>
+              <div className="journey-chart" aria-hidden="true">
+                <svg viewBox="0 0 360 150" preserveAspectRatio="none">
+                  <path d="M0,132 C36,120 45,126 70,106 C95,86 100,102 125,84 C150,66 180,80 200,60 C224,36 244,54 268,38 C300,18 328,30 360,12" fill="none" stroke="#F5F3EE" strokeWidth="2" />
+                  <circle cx="360" cy="12" r="4" fill="#F13D32" />
+                </svg>
+              </div>
+              <div className="journey-metrics">
+                <div><span>Attention</span><strong>12.4k</strong></div>
+                <div><span>Qualified</span><strong>318</strong></div>
+                <div><span>Revenue</span><strong>₹4.2L</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
         <div className="journey-fallback" aria-hidden="true">
           <img src="/assets/hero-ribbon.jpg" alt="" width="1200" height="1600" loading="lazy" />
           <span />
@@ -243,8 +360,8 @@ export default function BrandJourney() {
             a direction.
           </h2>
           <p className="journey-intro-copy">
-            One continuous loop: campaigns feed the product, and product
-            behaviour feeds the next campaign. Scroll to turn the object.
+            One continuous loop: attention becomes engagement, engagement
+            becomes product, and product feeds the next campaign. Scroll to turn the object.
           </p>
         </div>
 
@@ -318,7 +435,7 @@ export default function BrandJourney() {
           <p className="eyebrow">
             <span>03</span> Integrated growth
           </p>
-          <h2>Make them stop. Choose. Return.</h2>
+          <h2>Stop. Lean in. Choose. Build. Compound.</h2>
         </div>
         <div className="journey-static-grid">
           {chapters.map((chapter) => (

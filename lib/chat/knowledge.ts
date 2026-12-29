@@ -46,6 +46,16 @@ export const knowledgeBase = {
       name: 'UI/UX design',
       summary:
         'Research, flows, interface design, design systems and prototypes.'
+    },
+    {
+      name: 'Search engine optimisation',
+      summary:
+        'Technical audits, keyword and intent mapping, on-page improvements and a practical content plan. No ranking guarantees.'
+    },
+    {
+      name: 'AI and business automation',
+      summary:
+        'Workflow mapping, constrained assistant design, safe integrations, human review points and monitoring.'
     }
   ],
   process: [
@@ -60,9 +70,9 @@ export const knowledgeBase = {
     availability:
       'The studio takes on a limited number of projects at a time. The project brief is the best way to check availability.',
     contact:
-      'Use the project brief on the website or email hello@scalekit.studio. A person reviews every brief.',
+      'Use the project brief on the website or email hello@scalekit.in. A person reviews every brief.',
     handoff:
-      'For a human conversation, direct the visitor to the project brief or email hello@scalekit.studio.'
+      'For a human conversation, direct the visitor to the project brief or email hello@scalekit.in.'
   },
   proof:
     'Concept projects on the site are clearly labelled as concept work. Scalekit does not publish invented client results or testimonials. Real client work and verified numbers are shared only with client permission.',

@@ -520,3 +520,20 @@
     margin-bottom: max(0px, env(safe-area-inset-bottom));
   }
 }
+
+/* ScaleKit 4.6: put the dialog above fixed navigation, popup and contact dock. */
+#scalekit-chat{z-index:10000;isolation:isolate;background:#f8f7f2;color:#13233a;max-width:100%;pointer-events:auto}
+#scalekit-chat .chat-head{position:relative;z-index:2;background:#13233a;color:#fff;gap:8px;min-height:64px;padding:10px 12px;flex-shrink:0}
+#scalekit-chat .chat-close{position:relative;z-index:5;width:44px;height:44px;min-width:44px;min-height:44px;color:#fff;background:#ffffff13;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+#scalekit-chat .chat-close svg{width:19px;height:19px;pointer-events:none}
+#scalekit-chat .chat-close:focus-visible{outline:3px solid #56d6c4;outline-offset:2px}
+#scalekit-chat .chat-avatar{background:#13233a;transform:none}
+#scalekit-chat .chat-avatar .sk-brand-mark,#scalekit-chat .chat-message-mark .sk-brand-mark{display:grid;place-items:center;background:#13233a;border:1px solid #56d6c44f;border-radius:8px;transform:none;width:100%;height:100%}
+#scalekit-chat .chat-message-mark .sk-brand-mark svg{width:20px;height:20px}
+#scalekit-chat .chat-list{min-height:0}
+#scalekit-chat .chat-head-copy strong{font-size:14px}
+#scalekit-chat .chat-language select{font-size:12px}
+#scalekit-chat .chat-context,#scalekit-chat .chat-context a,#scalekit-chat .chat-disclaimer{font-size:10px}
+#scalekit-chat .chat-form input{font-size:16px}
+@media(max-width:767px){#scalekit-chat{inset:var(--chat-vvtop,0px) 0 auto; width:100%;height:var(--chat-vvh,100dvh);max-height:var(--chat-vvh,100dvh);border:0;border-radius:0;transform:none!important}#scalekit-chat .chat-head{padding-top:max(10px,env(safe-area-inset-top))}#scalekit-chat .chat-form{margin-bottom:env(safe-area-inset-bottom,0px)}}
+@media(max-width:360px){#scalekit-chat .chat-head{gap:6px;padding-inline:8px}#scalekit-chat .chat-head-copy strong{font-size:12px}#scalekit-chat .chat-avatar{width:30px;height:30px}}
