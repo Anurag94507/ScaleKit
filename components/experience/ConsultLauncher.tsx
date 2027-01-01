@@ -65,7 +65,7 @@ export default function ConsultLauncher() {
             onClick={() => window.dispatchEvent(new CustomEvent('scalekit:consult'))}
           >
             <span className="v41-dock-avatar" aria-hidden="true">
-              <img src="/images/team/anurag-mishra-studio-96.webp" alt="" width="40" height="40" loading="lazy" />
+              <img src="/images/team/anurag-mishra-studio-96.webp" alt="Anurag Mishra, ScaleKit team leader" width="40" height="40" loading="lazy" />
             </span>
             <span>
               <strong>Talk to Anurag</strong>

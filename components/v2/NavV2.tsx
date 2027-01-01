@@ -63,7 +63,7 @@ export default function NavV2() {
   return (
     <>
       <header className={`site-nav v2-nav ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
-        <a href="/#top" className="brand v2-brand" aria-label="Scalekit home" onClick={() => setOpen(false)}>
+        <a href="/#top" className="brand v2-brand" aria-label="ScaleKit home" onClick={() => setOpen(false)}>
           <span className="brand-mark" aria-hidden="true">
             <span>s</span>
           </span>

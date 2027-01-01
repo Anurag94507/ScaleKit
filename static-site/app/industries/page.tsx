@@ -8,7 +8,7 @@ export const metadata: Metadata = withSiteSocial({
     'Digital growth for restaurants, education, healthcare, real estate, retail, hospitality and ecommerce. Clear journeys built around how each business actually works.',
   alternates: { canonical: '/industries/' },
   openGraph: {
-    title: 'Industries — Scalekit',
+    title: 'Industries — ScaleKit',
     description: 'Seven industries. One clear approach to growth.',
     url: '/industries/'
   }

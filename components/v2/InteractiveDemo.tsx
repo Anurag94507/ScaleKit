@@ -147,7 +147,7 @@ export default function InteractiveDemo({ slug }: { slug: DemoSlug }) {
     <div className="v2-page dx-page" data-demo={slug} ref={pageRef}>
       <DemoScrollMotion rootRef={pageRef} slug={slug} />
       <div className="dx-topbar">
-        <a href="/" className="dx-topbar-brand" aria-label="Scalekit home">
+        <a href="/" className="dx-topbar-brand" aria-label="ScaleKit home">
           ScaleK<span className="sk-it">it</span>
         </a>
         <span className="dx-topbar-mid">

@@ -200,7 +200,7 @@ export default function DemosIndexPage() {
           <div className="xp-shell">
             <div className="v4-dc-head">
               <h2 className="v4-section-title" id="v4-dc-industries-title">
-                Five more <em>worlds.</em>
+                Six more <em>worlds.</em>
               </h2>
               <p>Different brand, layout and animation for every industry</p>
             </div>

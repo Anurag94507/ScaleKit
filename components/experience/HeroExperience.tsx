@@ -144,7 +144,7 @@ export default function HeroExperience() {
           </h1>
 
           <p className="xp-hero-lead">
-            From unforgettable digital experiences to intelligent business systems — Scalekit brings
+            From unforgettable digital experiences to intelligent business systems — ScaleKit brings
             design, technology and growth together.
           </p>
 

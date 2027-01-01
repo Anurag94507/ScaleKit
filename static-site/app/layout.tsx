@@ -77,7 +77,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image', title: brandTitle, description: brandDescription,
     images: [{ url: socialImage.url, alt: socialImage.alt }]
   },
-  icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/images/scalekit-logo.png', sizes: '192x192', type: 'image/png' }], shortcut: '/favicon.ico', apple: '/images/scalekit-logo.png' }
+  icons: { icon: [{ url: '/images/scalekit-logo.png', sizes: '192x192', type: 'image/png' }], apple: '/images/scalekit-logo.png' }
 };
 
 export const viewport: Viewport = {

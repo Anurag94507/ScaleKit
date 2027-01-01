@@ -82,6 +82,7 @@ export default function XpFooter() {
             ) : (
               <a href="/project-planner/">Project planner ↗</a>
             )}
+            <a href="https://www.facebook.com/1595314890324381" target="_blank" rel="noopener noreferrer">Facebook</a>
             <a href="https://www.instagram.com/scalekit.in/" target="_blank" rel="noopener noreferrer">Instagram</a>
             <a href="https://www.youtube.com/@ScaleKitIndia" target="_blank" rel="noopener noreferrer">YouTube</a>
             <a href="https://www.linkedin.com/in/anurag-mishra-21b87b244/" target="_blank" rel="noopener noreferrer">Connect with Anurag on LinkedIn</a>
