@@ -8,7 +8,7 @@ export const metadata: Metadata = withSiteSocial({
     'Social media, Meta Ads, Google Ads, lead generation, SEO, websites, ecommerce, mobile apps, custom software and AI automation. One senior digital studio.',
   alternates: { canonical: '/services/' },
   openGraph: {
-    title: 'Services — Scalekit',
+    title: 'Services — ScaleKit',
     description: 'Ten disciplines. One joined-up growth studio.',
     url: '/services/'
   }

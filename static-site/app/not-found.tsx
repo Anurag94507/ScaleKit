@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Page not found — Scalekit'
+  title: 'Page not found — ScaleKit'
 };
 
 export default function NotFound() {
@@ -41,7 +41,7 @@ export default function NotFound() {
             textDecoration: 'none'
           }}
         >
-          Back to Scalekit ↗
+          Back to ScaleKit ↗
         </Link>
       </div>
     </main>

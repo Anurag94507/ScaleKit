@@ -5,7 +5,7 @@ import PremiumHero from '@/components/experience/PremiumHero';
 import XpFooter from '@/components/experience/XpFooter';
 import ConsultationForm from '@/components/experience/ConsultationForm';
 import { featuredMember } from '@/lib/team';
-import { locationPages, solutionPages } from '@/lib/local-landing';
+import { locationPages, solutionPages, uttarPradeshDistricts } from '@/lib/local-landing';
 import './v41.css';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.in';
@@ -46,10 +46,10 @@ const structuredData = {
     {
       '@type': 'Organization',
       '@id': siteUrl + '/#organization',
-      name: 'ScaleKit', alternateName: ['ScaleKit India', 'ScaleKit.in'], url: siteUrl, telephone: '+91 7800509636', email:'hello@scalekit.in', sameAs:['https://github.com/Anurag94507/ScaleKit','https://www.instagram.com/scalekit.in/','https://www.youtube.com/@ScaleKitIndia'], logo: { '@type': 'ImageObject', url: siteUrl + '/images/scalekit-logo.png', width: 192, height: 192 },
+      name: 'ScaleKit', alternateName: ['ScaleKit India', 'ScaleKit.in'], url: siteUrl, telephone: '+91 7800509636', email:'hello@scalekit.in', sameAs:['https://github.com/Anurag94507/ScaleKit','https://www.instagram.com/scalekit.in/','https://www.youtube.com/@ScaleKitIndia','https://www.facebook.com/1595314890324381'], logo: { '@type': 'ImageObject', url: siteUrl + '/images/scalekit-logo.png', width: 192, height: 192 },
       description: 'India-based digital growth and technology studio providing web development, mobile app development, Meta Ads, branding, SEO and business automation.',
       slogan: 'Build Better. Grow Faster.',
-      areaServed: [{ '@type': 'Country', name: 'India' }, 'Worldwide'],
+      areaServed: [{ '@type': 'Country', name: 'India' }, { '@type': 'AdministrativeArea', name: 'Uttar Pradesh', containsPlace: locationPages.map(page => ({ '@type': 'AdministrativeArea', name: page.name })) }, 'Worldwide'],
       employee: { '@id': siteUrl + '/about/#anurag-mishra' },
       knowsAbout: ['Web development', 'Mobile app development', 'Meta Ads', 'Performance marketing', 'SEO', 'Business automation', 'Inventory management software', 'Point of sale systems', 'ERP software', 'Pharmacy management software', 'College ERP'],
       hasOfferCatalog: {
@@ -152,28 +152,26 @@ export default function HomePage() {
 
         <ProjectPortfolio compact />
 
-        <section className="sk-quality-stories" aria-labelledby="sk-quality-stories-title">
-          <div className="xp-shell">
-            <div className="v41-section-head">
-              <h2 id="sk-quality-stories-title">Real projects. <em>Real business needs.</em></h2>
-              <a href="/testimonials/" className="v41-link">Client stories <span aria-hidden="true">↗</span></a>
+        <section className="sk-local-coverage" aria-labelledby="sk-quality-local-title">
+          <div className="xp-shell sk-local-grid">
+            <div>
+              <p className="sk-local-kicker"><span aria-hidden="true" /> Uttar Pradesh &amp; beyond</p>
+              <h2 id="sk-quality-local-title">Local understanding.<br/><em>Digital reach.</em></h2>
+              <p>Working with businesses across Uttar Pradesh, from neighbourhood stores to growing institutions. Online consultations available statewide.</p>
+              <a href="/contact/" className="v41-link">Talk to our team <span aria-hidden="true">↗</span></a>
             </div>
-            <div className="sk-quality-story-grid">
-              <article><p className="sk45-kicker">Ayodhya · Billing &amp; inventory</p><h3>Ayodhya Airport — SHG</h3><p>Explore the stock, barcode and billing software developed for women-led Self Help Groups.</p><a className="v41-link" href="/work/ayodhya-airport-shg-inventory/">View case study</a></article>
-              <article><p className="sk45-kicker">Sultanpur · Retail &amp; e-commerce</p><h3>Laheri Collection</h3><p>See the mobile-friendly clothing storefront and retail management project.</p><a className="v41-link" href="/work/laheri-collection/">View case study</a></article>
+            <div className="sk-local-panel">
+              <p className="sk-local-label">Explore our service areas</p>
+              <ul className="sk-local-chips">{locationPages.map((page,i)=><li key={page.slug} style={{animationDelay: `${i*90}ms`}}><a href={`/locations/${page.slug}/`}>{page.name}{page.slug === 'mirzapur' ? ' · Chunar' : ''} <span aria-hidden="true">↗</span></a></li>)}</ul>
+              <details className="sk-local-details"><summary>More districts across Uttar Pradesh <span>↘</span></summary><ul>{uttarPradeshDistricts.filter(name=>!locationPages.some(page=>page.name===name)).map(name=><li key={name}>{name}</li>)}</ul></details>
+              <p className="sk-local-label sk-local-industries">Explore solutions by industry</p>
+              <div className="sk-local-niches">{solutionPages.map(page=><a href={`/solutions/${page.slug}/`} key={page.slug}>{page.name} <span aria-hidden="true">↗</span></a>)}</div>
             </div>
-            <p className="sk-quality-quote">Need a budget estimate? <a href="/project-planner/">Plan your project</a> or <a href="/contact/">request a tailored quote</a> based on your actual requirements.</p>
           </div>
         </section>
 
-        <section className="sk-quality-stories" aria-labelledby="sk-quality-local-title">
-          <div className="xp-shell">
-            <h2 id="sk-quality-local-title">Digital solutions for local businesses</h2>
-            <div className="sk-quality-story-grid">
-              <article><h3>Serving Uttar Pradesh</h3><ul>{locationPages.map(page=><li key={page.slug}><a className="v41-link" href={`/locations/${page.slug}/`}>{page.name}</a></li>)}</ul></article>
-              <article><h3>Priority industries</h3><ul>{solutionPages.map(page=><li key={page.slug}><a className="v41-link" href={`/solutions/${page.slug}/`}>{page.name}</a></li>)}</ul></article>
-            </div>
-          </div>
+        <section className="sk-local-trust" aria-label="Client stories and project estimates">
+          <div className="xp-shell"><div><h2>See the work. Plan your budget.</h2><p>Explore client project stories, then get a project-specific estimate after a free consultation.</p></div><div><a href="/testimonials/" className="v41-link">Client stories ↗</a><a href="/project-planner/" className="xp-btn xp-btn--blue">Get a project estimate ↗</a></div></div>
         </section>
 
         <section className="v41-team" aria-labelledby="v41-team-title">

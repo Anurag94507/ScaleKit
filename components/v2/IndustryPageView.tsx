@@ -17,7 +17,7 @@ export default function IndustryPageView({ page }: { page: IndustryPage }) {
     {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
-      name: `${page.name} — Scalekit`,
+      name: `${page.name} — ScaleKit`,
       url: `${siteUrl}/industries/${page.slug}/`,
       description: page.intro,
       isPartOf: { '@id': `${siteUrl}/#website`, '@type': 'WebSite', name: 'ScaleKit', url: siteUrl }
