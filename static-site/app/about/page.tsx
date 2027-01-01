@@ -1,3 +1,4 @@
+import { withSiteSocial } from '@/lib/site-social-metadata';
 import type { Metadata } from 'next';
 import XpNav from '@/components/experience/XpNav';
 import XpFooter from '@/components/experience/XpFooter';
@@ -5,7 +6,7 @@ import TeamSection from '@/components/experience/TeamSection';
 import ConsultTrigger from '@/components/experience/ConsultTrigger';
 import { featuredMember } from '@/lib/team';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSiteSocial({
   title: 'About ScaleKit — the people behind the work',
   description:
     'Meet the ScaleKit team: Anurag Mishra, Kartikey Vishwakarma, Akshay Singh, Awnish Kumar Jaiswal and Shivanshu Mishra. Design, technology and digital marketing under one roof.',
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
       'A small, senior team bringing design, engineering and performance marketing together for ambitious businesses.',
     images: [{ url: '/images/team/anurag-mishra-studio.webp', width: 960, height: 1200, alt: featuredMember.photoAlt }]
   }
-};
+}, '/about/');
 
 const principles = [
   {

@@ -7,7 +7,7 @@ import ConsultationForm from '@/components/experience/ConsultationForm';
 import { featuredMember } from '@/lib/team';
 import './v41.css';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.pages.dev';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.in';
 
 const featured = [
   {
@@ -31,12 +31,12 @@ const featured = [
 ];
 
 const serviceLinks = [
-  { href: '/services/meta-ads', name: 'Meta Ads', body: 'Creative-led campaigns, testing and honest reporting.' },
-  { href: '/services/web-development', name: 'Web development', body: 'Fast, original sites that turn a visit into a customer.' },
-  { href: '/services/mobile-app-development', name: 'Mobile app development', body: 'Mobile experiences, customer portals and connected workflows.' },
-  { href: '/services/branding', name: 'Branding', body: 'Identity, type and colour that make you recognisable.' },
-  { href: '/services/seo', name: 'SEO', body: 'Technical health and pages that answer a real question.' },
-  { href: '/services/automation', name: 'Automation', body: 'Fewer repeated steps, faster replies, a human in control.' }
+  { href: '/services/meta-ads/', name: 'Meta Ads', body: 'Creative-led campaigns, testing and honest reporting.' },
+  { href: '/services/website-development/', name: 'Web development', body: 'Fast, original sites that turn a visit into a customer.' },
+  { href: '/services/mobile-app-development/', name: 'Mobile app development', body: 'Mobile experiences, customer portals and connected workflows.' },
+  { href: '/services/branding/', name: 'Branding', body: 'Identity, type and colour that make you recognisable.' },
+  { href: '/services/seo/', name: 'SEO', body: 'Technical health and pages that answer a real question.' },
+  { href: '/services/ai-business-automation/', name: 'Automation', body: 'Fewer repeated steps, faster replies, a human in control.' }
 ];
 
 const structuredData = {
@@ -55,12 +55,12 @@ const structuredData = {
         '@type': 'OfferCatalog', name: 'ScaleKit digital services',
         itemListElement: [
           ...[
-            ['Website development', '/services/web-development/'],
+            ['Website development', '/services/website-development/'],
             ['Mobile app development', '/services/mobile-app-development/'],
             ['Meta Ads', '/services/meta-ads/'],
             ['Branding', '/services/branding/'],
             ['SEO', '/services/seo/'],
-            ['Business automation', '/services/automation/']
+            ['Business automation', '/services/ai-business-automation/']
           ].map(([name, path]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, url: siteUrl + path, provider: { '@id': siteUrl + '/#organization' } } }))
         ]
       }
@@ -101,7 +101,7 @@ export default function HomePage() {
               <p>
                 From a local store to a growing institution, we bring design, development and marketing together. Start with a free consultation, see a working industry demo, and choose the right solution for your business.
               </p>
-              <a href="/about" className="v41-link">More about ScaleKit <span aria-hidden="true">↗</span></a>
+              <a href="/about/" className="v41-link">More about ScaleKit <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </section>
@@ -110,11 +110,11 @@ export default function HomePage() {
           <div className="xp-shell">
             <div className="v41-section-head">
               <h2 id="v41-featured-title">Experience a <em>business demo.</em></h2>
-              <a href="/demos" className="v41-link">Explore all demos <span aria-hidden="true">↗</span></a>
+              <a href="/demos/" className="v41-link">Explore all demos <span aria-hidden="true">↗</span></a>
             </div>
             <div className="v41-featured-grid">
               {featured.map((demo) => (
-                <a href={`/demos/${demo.slug}`} className="v41-feature" key={demo.slug}>
+                <a href={`/demos/${demo.slug}/`} className="v41-feature" key={demo.slug}>
                   <figure>
                     <img src={demo.image} alt={demo.alt} width="1600" height="1067" loading="lazy" decoding="async" />
                   </figure>
@@ -132,7 +132,7 @@ export default function HomePage() {
           <div className="xp-shell">
             <div className="v41-section-head">
               <h2 id="v41-services-title">What we <em>do.</em></h2>
-              <a href="/services" className="v41-link v41-link--light">All services <span aria-hidden="true">↗</span></a>
+              <a href="/services/" className="v41-link v41-link--light">All services <span aria-hidden="true">↗</span></a>
             </div>
             <ul className="v41-service-list">
               {serviceLinks.map((service, index) => (
@@ -173,7 +173,7 @@ export default function HomePage() {
                 You speak to the people who do the work. Anurag leads the studio and runs performance
                 marketing. Kartikey builds the web. The supporting team keeps delivery moving.
               </p>
-              <a href="/about" className="v41-link">Meet the team <span aria-hidden="true">↗</span></a>
+              <a href="/about/" className="v41-link">Meet the team <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </section>
@@ -187,7 +187,7 @@ export default function HomePage() {
                 Two fields is enough. We will call you back, understand the business, and suggest the
                 smallest useful next step.
               </p>
-              <a href="/project-planner" className="v41-link v41-link--light">
+              <a href="/project-planner/" className="v41-link v41-link--light">
                 Prefer to plan it yourself? Open the project planner <span aria-hidden="true">↗</span>
               </a>
             </div>

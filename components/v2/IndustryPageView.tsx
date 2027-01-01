@@ -7,11 +7,11 @@ import { projects } from '@/lib/content';
 import type { IndustryPage } from '@/lib/v2-pages';
 import { serviceBySlug } from '@/lib/v2-pages';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.pages.dev';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.in';
 
 export default function IndustryPageView({ page }: { page: IndustryPage }) {
   const concept = projects.find((project) => project.slug === page.conceptSlug);
-  const contactHref = '/contact';
+  const contactHref = '/contact/';
 
   const structuredData = [
     {
@@ -20,7 +20,7 @@ export default function IndustryPageView({ page }: { page: IndustryPage }) {
       name: `${page.name} — Scalekit`,
       url: `${siteUrl}/industries/${page.slug}/`,
       description: page.intro,
-      isPartOf: { '@type': 'WebSite', name: 'Scalekit', url: siteUrl }
+      isPartOf: { '@id': `${siteUrl}/#website`, '@type': 'WebSite', name: 'ScaleKit', url: siteUrl }
     },
     {
       '@context': 'https://schema.org',
@@ -43,7 +43,7 @@ export default function IndustryPageView({ page }: { page: IndustryPage }) {
             <nav className="v2-breadcrumb" aria-label="Breadcrumb">
               <a href="/">Home</a>
               <span aria-hidden="true">/</span>
-              <a href="/industries">Industries</a>
+              <a href="/industries/">Industries</a>
               <span aria-hidden="true">/</span>
               <span aria-current="page">{page.name}</span>
             </nav>
@@ -135,7 +135,7 @@ export default function IndustryPageView({ page }: { page: IndustryPage }) {
                     <h3>{offer.title}</h3>
                     <p>{offer.body}</p>
                     {service ? (
-                      <a href={`/services/${service.slug}`}>
+                      <a href={`/services/${service.slug}/`}>
                         {service.short} <span aria-hidden="true">↗</span>
                       </a>
                     ) : null}
@@ -149,7 +149,7 @@ export default function IndustryPageView({ page }: { page: IndustryPage }) {
         {['restaurants', 'education', 'real-estate', 'ecommerce'].includes(page.slug) && (
           <section className="v2-band v2-band--paper" aria-label="Interactive demo">
             <div className="v2-shell">
-              <a href={`/demos/${page.slug}`} className="v2-btn v2-btn--primary">
+              <a href={`/demos/${page.slug}/`} className="v2-btn v2-btn--primary">
                 Try the interactive {page.name.toLowerCase()} demo <span aria-hidden="true">↗</span>
               </a>
             </div>

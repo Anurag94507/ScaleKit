@@ -1,3 +1,4 @@
+import { withSiteSocial } from '@/lib/site-social-metadata';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import InteractiveDemo from '@/components/v2/InteractiveDemo';
@@ -24,11 +25,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     medinova: 'MediNova — pharmacy storefront and pharmacy OS',
     aurevia: 'Aurevia — university site, admissions and college ERP'
   };
-  return {
+  return withSiteSocial({
     title: titles[slug] ?? `${slug} demo`,
     description: ({ medinova: 'Explore ScaleKit’s medical store website and pharmacy OS: medicine catalogue, prescription review, GST POS, inventory and order tracking in an interactive concept demo.', aurevia: 'Explore ScaleKit’s advanced college website and ERP concept: online admissions, admin, faculty attendance, marks and student portal.' } as Record<string,string>)[slug] || `Explore a working ${titles[slug] || slug} by ScaleKit with responsive design, scrolling animation and interactive business workflows.`,
     alternates: { canonical: `/demos/${slug}/` }
-  };
+  });
 }
 
 export default async function DemoDetailPage({ params }: { params: Promise<{ slug: string }> }) {

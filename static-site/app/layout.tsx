@@ -41,7 +41,7 @@ const serifFont = localFont({
   variable: '--font-serif'
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.pages.dev';
+import { publicSiteUrl as siteUrl, socialImage } from '@/lib/site-social-metadata';
 const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || '').replace(/\/+$/, '');
 
 // The static host cannot set response headers, so the policy ships in the HTML.
@@ -60,12 +60,6 @@ const contentSecurityPolicy = [
 
 const brandTitle = 'ScaleKit India | Website Development, Mobile Apps & Meta Ads';
 const brandDescription = 'ScaleKit is an India-based digital growth studio led by Anurag Mishra. Website development, mobile app development, Meta Ads, inventory management, POS billing, college ERP and business automation. Explore project case studies and live industry demos.';
-const shareImage = {
-  url: '/images/social/scalekit-india-share-v52.jpg',
-  width: 1200,
-  height: 630,
-  alt: 'ScaleKit — Build Better. Grow Faster. Websites, mobile apps and Meta Ads.'
-};
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: brandTitle, template: '%s | ScaleKit' },
@@ -75,12 +69,12 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website', url: '/', siteName: 'ScaleKit',
-    title: brandTitle, description: brandDescription, images: [shareImage],
+    title: brandTitle, description: brandDescription, images: [socialImage],
     locale: 'en_IN'
   },
   twitter: {
     card: 'summary_large_image', title: brandTitle, description: brandDescription,
-    images: [shareImage.url]
+    images: [{ url: socialImage.url, alt: socialImage.alt }]
   },
   icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/images/scalekit-logo.png', sizes: '192x192', type: 'image/png' }], shortcut: '/favicon.ico', apple: '/images/scalekit-logo.png' }
 };

@@ -1,3 +1,4 @@
+import { withSiteSocial } from '@/lib/site-social-metadata';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import IndustryPageView from '@/components/v2/IndustryPageView';
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const page = industryBySlug.get(slug);
   if (!page) return {};
-  return {
+  return withSiteSocial({
     title: `${page.name} digital growth`,
     description: page.intro,
     alternates: { canonical: `/industries/${page.slug}/` },
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `/industries/${page.slug}/`,
       images: [{ url: '/assets/hero-ribbon.jpg', width: 880, height: 1184, alt: 'Scalekit studio artwork' }]
     }
-  };
+  });
 }
 
 export default async function IndustryDetailPage({ params }: Props) {
