@@ -8,6 +8,7 @@ import './experience-x.css';
 import './v4.css';
 import './consult-dock.css';
 import './brand-refresh.css';
+import './quality-fixes.css';
 import ConsultLauncher from '@/components/experience/ConsultLauncher';
 import LazyChat from '@/components/site/LazyChat';
 

@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import XpNav from '@/components/experience/XpNav';
 import XpFooter from '@/components/experience/XpFooter';
 import ConsultationForm from '@/components/experience/ConsultationForm';
-import { studioEmail, ownerEmail, whatsappHref } from '@/lib/content';
+import { studioEmail, whatsappHref } from '@/lib/content';
 import './contact.css';
 
 export const metadata: Metadata = withSiteSocial({
@@ -30,14 +30,15 @@ export default function ContactPage() {
               </p>
               <ul className="v41-contact-facts">
                 <li><strong>Email</strong><a href={`mailto:${studioEmail}`}>{studioEmail}</a></li>
-                <li><strong>Direct email</strong><a href={`mailto:${ownerEmail}`}>{ownerEmail}</a></li><li><strong>Phone</strong><a href="tel:+917800509636">+91 78005 09636</a> · <a href={whatsappHref}>WhatsApp</a></li><li><strong>Studio</strong><span>India · working worldwide</span></li>
+                <li><strong>Phone</strong><a href="tel:+917800509636">+91 78005 09636</a></li>
+                <li><strong>WhatsApp</strong><a href={whatsappHref}>Start a WhatsApp chat</a></li><li><strong>Studio</strong><span>India · working worldwide</span></li>
                 <li><strong>Reply time</strong><span>One working day for most requests</span></li>
               </ul>
             </div>
             <div className="v41-contact-card v41-contact-card--page">
               <ConsultationForm source="contact-page" contextHeading="Tell us what you want to grow." />
               <p className="v41-form-alt">
-                Prefer a detailed brief? <a href="/project-planner">Open the project planner</a>.
+                Prefer a detailed brief? <a href="/project-planner/">Open the project planner</a>.
               </p>
             </div>
           </div>

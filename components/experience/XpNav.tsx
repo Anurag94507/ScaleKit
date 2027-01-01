@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { studioEmail, ownerEmail } from '@/lib/content';
+import { studioEmail } from '@/lib/content';
 import BrandMark from './BrandMark';
 import ConsultTrigger from './ConsultTrigger';
 
@@ -77,7 +77,7 @@ export default function XpNav({ base = '/' }: { base?: string }) {
   return (
     <>
       <header className={`xp-nav ${scrolled ? 'is-scrolled' : ''} ${dark ? 'is-dark' : ''} ${open ? 'is-open' : ''}`}>
-        <a href={resolve('/#top')} className="xp-brand" aria-label="Scalekit home" onClick={() => setOpen(false)}>
+        <a href={resolve('/#top')} className="xp-brand" aria-label="ScaleKit home" onClick={() => setOpen(false)}>
           <BrandMark />
           <span className="xp-brand-word">ScaleK<span className="sk-it">it</span></span>
         </a>
@@ -122,9 +122,9 @@ export default function XpNav({ base = '/' }: { base?: string }) {
         <div id="xp-mobile-menu" className="xp-menu" role="dialog" aria-modal="true" aria-label="Site menu">
           <div className="xp-menu-inner">
             <div className="xp-menu-top">
-              <span>Scalekit — Independent digital studio</span>
+              <span>ScaleKit — Independent digital studio</span>
               <button ref={closeRef} type="button" className="xp-menu-close" onClick={() => setOpen(false)}>
-                Close <span aria-hidden="true">✕</span>
+                Close <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
               </button>
             </div>
             <nav className="xp-menu-links" aria-label="Mobile navigation">
@@ -149,7 +149,7 @@ export default function XpNav({ base = '/' }: { base?: string }) {
                 Book a consultation ↗
               </ConsultTrigger>
               <a href={`mailto:${studioEmail}`}>{studioEmail}</a>
-              <a href={`mailto:${ownerEmail}`}>{ownerEmail}</a><a href="tel:+917800509636">+91 78005 09636</a>
+              <a href="tel:+917800509636">+91 78005 09636</a>
             </div>
           </div>
         </div>

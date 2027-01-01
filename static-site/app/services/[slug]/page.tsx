@@ -21,10 +21,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: page.intro,
     alternates: { canonical: `/services/${page.slug}/` },
     openGraph: {
-      title: `${page.name} — Scalekit`,
+      title: `${page.name} — ScaleKit`,
       description: page.intro,
       url: `/services/${page.slug}/`,
-      images: [{ url: '/assets/hero-ribbon.jpg', width: 880, height: 1184, alt: 'Scalekit studio artwork' }]
+      images: [{ url: '/assets/hero-ribbon.jpg', width: 880, height: 1184, alt: 'ScaleKit studio artwork' }]
     }
   });
 }

@@ -52,7 +52,7 @@ export default function WorkCompact({ items }: Props) {
             <span>Start a project</span>
             <span className="v2-btn-arrow" aria-hidden="true">↗</span>
           </a>
-          <a href="/services" className="v2-text-link">
+          <a href="/services/" className="v2-text-link">
             Explore services <span aria-hidden="true">↗</span>
           </a>
         </div>

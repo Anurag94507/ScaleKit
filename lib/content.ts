@@ -321,5 +321,5 @@ export const ownerEmail = 'mranurag0007@gmail.com';
 export const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '917800509636';
 
 export const whatsappHref = whatsappNumber
-  ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi Scalekit, I would like to discuss a project.')}`
+  ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi ScaleKit, I would like to discuss a project.')}`
   : '#contact';

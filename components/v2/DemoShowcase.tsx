@@ -90,7 +90,7 @@ export default function DemoShowcase() {
                 <h3>{demo.name}</h3>
                 <p>{demo.desc}</p>
                 <div className="v2-demoshows-actions">
-                  <a href={`/demos/${demo.slug}`} className="v2-btn v2-btn--ghost">
+                  <a href={`/demos/${demo.slug}/`} className="v2-btn v2-btn--ghost">
                     <span>Experience Live Demo</span>
                     <span aria-hidden="true">↗</span>
                   </a>

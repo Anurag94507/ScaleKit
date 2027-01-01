@@ -62,7 +62,7 @@ export default function AboutPage() {
               </p>
               <div className="v4-hero-actions">
                 <ConsultTrigger label="Talk to our team" className="xp-btn xp-btn--blue" />
-                <a href="/demos" className="xp-btn xp-btn--glass">
+                <a href="/demos/" className="xp-btn xp-btn--glass">
                   <span>Explore live demos</span>
                   <span className="xp-btn-icon" aria-hidden="true">↗</span>
                 </a>
@@ -139,7 +139,7 @@ export default function AboutPage() {
             </div>
             <div className="v4-about-cta-actions">
               <ConsultTrigger label="Request a free consultation" className="xp-btn xp-btn--blue" />
-              <a href="/services" className="xp-text-link xp-text-link--light">
+              <a href="/services/" className="xp-text-link xp-text-link--light">
                 See all services <span aria-hidden="true">↗</span>
               </a>
             </div>

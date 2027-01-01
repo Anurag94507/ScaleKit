@@ -17,6 +17,15 @@ export default function ConsultLauncher() {
   const [active, setActive] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [footerVisible, setFooterVisible] = useState(false);
+  useEffect(() => {
+    const footer = document.querySelector('footer.xp-footer');
+    setFooterVisible(false);
+    if (!footer || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(([entry]) => setFooterVisible(entry.isIntersecting), { threshold: 0 });
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, [pathname]);
   useEffect(() => { const handler = (e:Event)=>setChatOpen(Boolean((e as CustomEvent).detail)); window.addEventListener('scalekit:chat-state',handler); return ()=>window.removeEventListener('scalekit:chat-state',handler); },[]);
   const [context, setContext] = useState<ConsultContext>(() => consultContextFor(pathname));
   const onOpenChange = useCallback((next: boolean) => setActive(next), []);
@@ -47,7 +56,7 @@ export default function ConsultLauncher() {
         onOpenChange={onOpenChange}
       />
       {showDock ? (
-        <div className="v41-dock" hidden={active || hidden || chatOpen}>
+        <div className="v41-dock" hidden={active || hidden || chatOpen || footerVisible}>
           <button
             type="button"
             className="v41-dock-main"

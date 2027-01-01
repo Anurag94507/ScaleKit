@@ -41,7 +41,7 @@ export default function XpFooter() {
 
         <div className="xp-footer-grid">
           <div className="xp-footer-brand">
-            <a href="/" className="xp-brand xp-brand--footer" aria-label="Scalekit home">
+            <a href="/" className="xp-brand xp-brand--footer" aria-label="ScaleKit home">
               <BrandMark /><span className="xp-brand-word">ScaleK<span className="sk-it">it</span></span>
               <span className="xp-brand-dot" aria-hidden="true">
                 .
@@ -82,6 +82,9 @@ export default function XpFooter() {
             ) : (
               <a href="/project-planner/">Project planner ↗</a>
             )}
+            <a href="https://www.instagram.com/scalekit.in/" target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a href="https://www.youtube.com/@ScaleKitIndia" target="_blank" rel="noopener noreferrer">YouTube</a>
+            <a href="https://www.linkedin.com/in/anurag-mishra-21b87b244/" target="_blank" rel="noopener noreferrer">Connect with Anurag on LinkedIn</a>
             <a href="/privacy/">Privacy notice</a>
           </div>
         </div>
@@ -90,7 +93,7 @@ export default function XpFooter() {
           ['Website development in India','/services/website-development/'], ['Mobile app development','/services/mobile-app-development/'], ['Facebook & Instagram Ads','/services/meta-ads/'], ['Lead generation services','/services/lead-generation/'], ['E-commerce website development','/services/ecommerce-development/'], ['Custom billing & inventory software','/services/custom-software/'], ['AI & business automation','/services/ai-business-automation/'], ['SEO services','/services/seo/'], ['Pharmacy website & POS','/industries/healthcare/'], ['College website & ERP','/industries/education/'], ['Retail digital solutions','/industries/retail/']
         ].map(([label,href])=><a key={label} href={href}>{label}</a>)}</div></div>
         <div className="xp-footer-bottom">
-          <span>© {year} Scalekit. All rights reserved.</span>
+          <span>© {year} ScaleKit. All rights reserved.</span>
           <span>Built with care by ScaleKit · India</span>
           <a href="#top">Back to top ↑</a>
         </div>

@@ -84,7 +84,7 @@ export default function TeamSection({ compact = false }: { compact?: boolean }) 
             </ul>
             <div className="v4-leader-actions">
               <ConsultTrigger label="Book a consultation" className="xp-btn xp-btn--blue" />
-              <a href="/about" className="xp-text-link">
+              <a href="/about/" className="xp-text-link">
                 More about the team <span aria-hidden="true">↗</span>
               </a>
             </div>
