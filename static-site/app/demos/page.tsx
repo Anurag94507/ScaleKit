@@ -1,3 +1,4 @@
+import { withSiteSocial } from '@/lib/site-social-metadata';
 /* eslint-disable @next/next/no-html-link-for-pages -- hash links to homepage sections */
 import type { Metadata } from 'next';
 import XpNav from '@/components/experience/XpNav';
@@ -76,7 +77,7 @@ const demos = [
   }
 ];
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSiteSocial({
   title: 'Live Experience Centre — seven working industry platforms',
   description:
     'Seven interactive concept platforms by ScaleKit: a pharmacy operating system, a university ERP, a gym, restaurant, salon, real estate and e-commerce site. Every control works.',
@@ -87,7 +88,7 @@ export const metadata: Metadata = {
       'Open real pharmacy, university, gym, restaurant, salon, real estate and e-commerce demos. Built by ScaleKit.',
     images: [{ url: '/assets/demos/shots/medinova-desktop.webp', width: 1600, height: 1067, alt: 'MediNova pharmacy demo' }]
   }
-};
+}, '/demos/');
 
 export default function DemosIndexPage() {
   return (

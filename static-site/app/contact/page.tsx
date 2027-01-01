@@ -1,3 +1,4 @@
+import { withSiteSocial } from '@/lib/site-social-metadata';
 import type { Metadata } from 'next';
 import XpNav from '@/components/experience/XpNav';
 import XpFooter from '@/components/experience/XpFooter';
@@ -5,12 +6,12 @@ import ConsultationForm from '@/components/experience/ConsultationForm';
 import { studioEmail, ownerEmail, whatsappHref } from '@/lib/content';
 import './contact.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSiteSocial({
   title: 'Contact ScaleKit — request a callback',
   description:
     'Request a callback from ScaleKit. Share your name and phone number, and Anurag will call you back about your website, marketing or automation project.',
   alternates: { canonical: '/contact/' }
-};
+}, '/contact/');
 
 export default function ContactPage() {
   return (

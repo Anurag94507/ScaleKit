@@ -1,11 +1,12 @@
+import { withSiteSocial } from '@/lib/site-social-metadata';
 import type { Metadata } from 'next';
 import PrivacyNotice from '@/components/site/PrivacyNotice';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSiteSocial({
   title: 'Privacy notice — Scalekit',
   description:
     'How Scalekit collects, uses, stores and deletes the details you share through project briefs and the assistant.'
-};
+}, '/privacy/');
 
 export default function PrivacyPage() {
   return (

@@ -1,3 +1,4 @@
+import { withSiteSocial } from '@/lib/site-social-metadata';
 import type { Metadata } from 'next';
 import XpNav from '@/components/experience/XpNav';
 import XpFooter from '@/components/experience/XpFooter';
@@ -7,12 +8,12 @@ import CostEstimator from '@/components/experience/CostEstimator';
 import '../contact/contact.css';
 import '../home-3.css';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSiteSocial({
   title: 'Project planner — shape your scope',
   description:
     'A simple, optional project planner from ScaleKit. Choose the work you need, create a project brief and request a callback.',
   alternates: { canonical: '/project-planner/' }
-};
+}, '/project-planner/');
 
 export default function ProjectPlannerPage() {
   return (

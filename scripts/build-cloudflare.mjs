@@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { enhanceExportSeo, canonicalRoute } from './seo-export.mjs';
+import { validateExportSeo, canonicalRoute } from './seo-export.mjs';
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
@@ -103,7 +103,7 @@ fs.writeFileSync(
 // Sitemap is generated from the exported HTML so new service and industry
 // pages can never be forgotten. Utility pages are excluded.
 const sitemapFiles = walk(deployDir).filter((file) => file.endsWith('.html'));
-enhanceExportSeo(deployDir, siteUrl, sitemapFiles);
+validateExportSeo(deployDir, siteUrl, sitemapFiles);
 const sitemapUrls = sitemapFiles
   .map((file) => {
     const relative = path.relative(deployDir, file).split(path.sep).join('/');
