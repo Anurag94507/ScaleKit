@@ -10,7 +10,7 @@
  *   NEXT_PUBLIC_API_BASE_URL=https://api.example.com node scripts/build-cloudflare.mjs
  *
  * Optional environment:
- *   SITE_URL (default https://scalekit.pages.dev)
+ *   SITE_URL (default https://scalekit.in)
  *   NEXT_PUBLIC_CONTACT_EMAIL
  *   NEXT_PUBLIC_WHATSAPP_NUMBER
  */
@@ -19,7 +19,7 @@ import { createRequire } from 'node:module';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { enhanceExportSeo } from './seo-export.mjs';
+import { enhanceExportSeo, canonicalRoute } from './seo-export.mjs';
 
 const require = createRequire(import.meta.url);
 const root = process.cwd();
@@ -28,7 +28,9 @@ const exportDir = path.join(staticDir, 'out');
 const deployDir = path.resolve(root, process.env.CF_OUT_DIR || 'cloudflare-deploy');
 const zipPath = path.resolve(root, process.env.CF_ZIP_NAME || 'scalekit-cloudflare.zip');
 
-const siteUrl = (process.env.SITE_URL || 'https://scalekit.pages.dev').replace(/\/+$/, '');
+const siteUrl = (process.env.SITE_URL || 'https://scalekit.in').replace(/\/+$/, '');
+// The exported metadata, JSON-LD and XML must use the same origin.
+process.env.NEXT_PUBLIC_SITE_URL = siteUrl;
 const apiBase = (process.env.NEXT_PUBLIC_API_BASE_URL || '').replace(/\/+$/, '');
 
 if (!apiBase) {
@@ -110,7 +112,7 @@ const sitemapUrls = sitemapFiles
     if (relative.endsWith('/index.html')) return `/${relative.slice(0, -'index.html'.length)}`;
     return `/${relative}`;
   })
-  .filter(Boolean)
+  .filter((route) => route && canonicalRoute(route) === route)
   .sort((a, b) => (a === '/' ? -1 : b === '/' ? 1 : a.localeCompare(b)));
 const today = new Date().toISOString().slice(0, 10);
 const sitemapEntries = sitemapUrls

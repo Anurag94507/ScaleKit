@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'AI & Business Automation',
   description:
     'Practical automation for the work that repeats. Lead routing, appointment booking, enquiry workflows and a human in control.',
-  alternates: { canonical: '/services/automation/' }
+  alternates: { canonical: '/services/ai-business-automation/' }
 };
 
 export default function AutomationPage() {

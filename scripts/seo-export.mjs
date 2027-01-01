@@ -4,13 +4,20 @@ import path from 'node:path';
 const escape = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g,'&gt;');
 const decode = s => s.replace(/&#x27;|&#39;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
 const meta = (attr,key,value) => `<meta ${attr}="${key}" content="${escape(value)}"/>`;
+// Keep legacy URLs reachable without exposing duplicate search landing pages.
+const CANONICAL_ALIASES = new Map([
+  ['/work/', '/testimonials/'],
+  ['/services/web-development/', '/services/website-development/'],
+  ['/services/automation/', '/services/ai-business-automation/']
+]);
+export const canonicalRoute = route => CANONICAL_ALIASES.get(route) ?? route;
 export function enhanceExportSeo(root, siteUrl, files) {
   const share = siteUrl + '/images/social/scalekit-india-share-v52.jpg';
   for (const file of files) {
     const rel = path.relative(root,file).split(path.sep).join('/');
     const route = rel==='index.html' ? '/' : rel.endsWith('/index.html') ? '/' + rel.slice(0,-'index.html'.length) : '/' + rel;
     if (route === '/404.html' || route.startsWith('/404/')) continue;
-    const url=siteUrl + route;
+    const url=siteUrl + canonicalRoute(route);
     const html=fs.readFileSync(file,'utf8');
     const end=html.indexOf('</head>');
     if(end<0)continue;

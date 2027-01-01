@@ -7,12 +7,12 @@ import ConsultTrigger from './ConsultTrigger';
 
 const links = [
   { label: 'Home', href: '/' },
-  { label: 'Services', href: '/services' },
-  { label: 'Industries', href: '/industries' },
-  { label: 'Live Demos', href: '/demos' },
-  { label: 'About', href: '/about' },
-  { label: 'Project Planner', href: '/project-planner' },
-  { label: 'Contact', href: '/contact' }
+  { label: 'Services', href: '/services/' },
+  { label: 'Industries', href: '/industries/' },
+  { label: 'Live Demos', href: '/demos/' },
+  { label: 'About', href: '/about/' },
+  { label: 'Project Planner', href: '/project-planner/' },
+  { label: 'Contact', href: '/contact/' }
 ];
 
 export default function XpNav({ base = '/' }: { base?: string }) {

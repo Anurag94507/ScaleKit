@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: 'Web Development',
   description:
     'Fast, original websites built to turn a first visit into a customer. Design, responsive build, CMS and measurement from ScaleKit.',
-  alternates: { canonical: '/services/web-development/' }
+  alternates: { canonical: '/services/website-development/' }
 };
 
 export default function WebDevelopmentPage() {

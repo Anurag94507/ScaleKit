@@ -7,7 +7,7 @@ import { projects, whatsappHref } from '@/lib/content';
 import type { ServicePage } from '@/lib/v2-pages';
 import { serviceBySlug } from '@/lib/v2-pages';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.pages.dev';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.in';
 
 export default function ServicePageView({ page }: { page: ServicePage }) {
   const work = page.workSlugs
@@ -18,15 +18,16 @@ export default function ServicePageView({ page }: { page: ServicePage }) {
     .filter((item): item is ServicePage => Boolean(item));
   const contactHref = '/contact/';
 
+  const canonicalSlug = page.slug === 'web-development' ? 'website-development' : page.slug === 'automation' ? 'ai-business-automation' : page.slug;
   const structuredData = [
     {
       '@context': 'https://schema.org',
       '@type': 'Service',
       name: page.name,
       serviceType: page.name,
-      provider: { '@type': 'ProfessionalService', name: 'Scalekit', url: siteUrl },
+      provider: { '@id': `${siteUrl}/#organization`, '@type': 'Organization', name: 'ScaleKit', url: siteUrl },
       areaServed: 'Worldwide',
-      url: `${siteUrl}/services/${page.slug}/`,
+      url: `${siteUrl}/services/${canonicalSlug}/`,
       description: page.intro
     },
     {
@@ -50,7 +51,7 @@ export default function ServicePageView({ page }: { page: ServicePage }) {
             <nav className="v2-breadcrumb" aria-label="Breadcrumb">
               <a href="/">Home</a>
               <span aria-hidden="true">/</span>
-              <a href="/services">Services</a>
+              <a href="/services/">Services</a>
               <span aria-hidden="true">/</span>
               <span aria-current="page">{page.name}</span>
             </nav>
@@ -254,13 +255,13 @@ export default function ServicePageView({ page }: { page: ServicePage }) {
                   </p>
                   <h2 id="v2-related-title">A joined-up next step.</h2>
                 </div>
-                <a href="/services" className="v2-text-link">
+                <a href="/services/" className="v2-text-link">
                   All services ↗
                 </a>
               </div>
               <div className="v2-related-grid">
                 {related.map((item) => (
-                  <a key={item.slug} href={`/services/${item.slug}`}>
+                  <a key={item.slug} href={`/services/${item.slug}/`}>
                     <span>{item.number}</span>
                     <strong>{item.name}</strong>
                     <p>{item.proof}</p>

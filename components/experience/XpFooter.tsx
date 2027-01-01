@@ -4,12 +4,12 @@ import { servicePages } from '@/lib/v2-pages';
 import BrandMark from './BrandMark';
 
 const explore = [
-  { label: 'About', href: '/about' },
-  { label: 'Live demos', href: '/demos' },
-  { label: 'Services', href: '/services' },
-  { label: 'Project planner', href: '/project-planner' },
+  { label: 'About', href: '/about/' },
+  { label: 'Live demos', href: '/demos/' },
+  { label: 'Services', href: '/services/' },
+  { label: 'Project planner', href: '/project-planner/' },
   { label: 'Client stories', href: '/testimonials/' },
-  { label: 'Contact', href: '/contact' }
+  { label: 'Contact', href: '/contact/' }
 ];
 
 export default function XpFooter() {
@@ -30,7 +30,7 @@ export default function XpFooter() {
               <span>{studioEmail}</span>
               <span aria-hidden="true">↗</span>
             </a>
-            <a href="tel:+917800509636" className="sk45-footer-phone">Call +91 78005 09636</a><a href="/contact" className="xp-btn xp-btn--blue">
+            <a href="tel:+917800509636" className="sk45-footer-phone">Call +91 78005 09636</a><a href="/contact/" className="xp-btn xp-btn--blue">
               <span>Start My Project</span>
               <span className="xp-btn-icon" aria-hidden="true">
                 ↗
@@ -73,16 +73,16 @@ export default function XpFooter() {
 
           <div className="xp-footer-col">
             <span className="xp-footer-col-title">Elsewhere</span>
-            <a href="/industries">Industries</a>
-            <a href="/demos">All demos</a>
+            <a href="/industries/">Industries</a>
+            <a href="/demos/">All demos</a>
             {hasWhatsApp ? (
               <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
                 WhatsApp ↗
               </a>
             ) : (
-              <a href="/project-planner">Project planner ↗</a>
+              <a href="/project-planner/">Project planner ↗</a>
             )}
-            <a href="/privacy">Privacy notice</a>
+            <a href="/privacy/">Privacy notice</a>
           </div>
         </div>
 
