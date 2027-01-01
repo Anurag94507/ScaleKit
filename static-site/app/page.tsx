@@ -5,7 +5,7 @@ import PremiumHero from '@/components/experience/PremiumHero';
 import XpFooter from '@/components/experience/XpFooter';
 import ConsultationForm from '@/components/experience/ConsultationForm';
 import { featuredMember } from '@/lib/team';
-import { locationPages, solutionPages, uttarPradeshDistricts } from '@/lib/local-landing';
+import { locationPages } from '@/lib/local-landing';
 import './v41.css';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://scalekit.in';
@@ -151,24 +151,6 @@ export default function HomePage() {
         </section>
 
         <ProjectPortfolio compact />
-
-        <section className="sk-local-coverage" aria-labelledby="sk-quality-local-title">
-          <div className="xp-shell sk-local-grid">
-            <div>
-              <p className="sk-local-kicker"><span aria-hidden="true" /> Uttar Pradesh &amp; beyond</p>
-              <h2 id="sk-quality-local-title">Local understanding.<br/><em>Digital reach.</em></h2>
-              <p>Working with businesses across Uttar Pradesh, from neighbourhood stores to growing institutions. Online consultations available statewide.</p>
-              <a href="/contact/" className="v41-link">Talk to our team <span aria-hidden="true">↗</span></a>
-            </div>
-            <div className="sk-local-panel">
-              <p className="sk-local-label">Explore our service areas</p>
-              <ul className="sk-local-chips">{locationPages.map((page,i)=><li key={page.slug} style={{animationDelay: `${i*90}ms`}}><a href={`/locations/${page.slug}/`}>{page.name}{page.slug === 'mirzapur' ? ' · Chunar' : ''} <span aria-hidden="true">↗</span></a></li>)}</ul>
-              <details className="sk-local-details"><summary>More districts across Uttar Pradesh <span>↘</span></summary><ul>{uttarPradeshDistricts.filter(name=>!locationPages.some(page=>page.name===name)).map(name=><li key={name}>{name}</li>)}</ul></details>
-              <p className="sk-local-label sk-local-industries">Explore solutions by industry</p>
-              <div className="sk-local-niches">{solutionPages.map(page=><a href={`/solutions/${page.slug}/`} key={page.slug}>{page.name} <span aria-hidden="true">↗</span></a>)}</div>
-            </div>
-          </div>
-        </section>
 
         <section className="sk-local-trust" aria-label="Client stories and project estimates">
           <div className="xp-shell"><div><h2>See the work. Plan your budget.</h2><p>Explore client project stories, then get a project-specific estimate after a free consultation.</p></div><div><a href="/testimonials/" className="v41-link">Client stories ↗</a><a href="/project-planner/" className="xp-btn xp-btn--blue">Get a project estimate ↗</a></div></div>

@@ -41,6 +41,9 @@ test('local and niche pages use canonical routes and static generation', () => {
     assert.match(route, /canonical:/);
     assert.ok(route.includes('/' + section + '/'));
   }
-  assert.match(read('static-site/app/page.tsx'), /locationPages\.map/);
-  assert.match(read('static-site/app/page.tsx'), /solutionPages\.map/);
+  assert.doesNotMatch(read('static-site/app/page.tsx'), /className="sk-local-coverage"/);
+  assert.match(read('static-site/app/page.tsx'), /areaServed:/);
+  assert.match(read('static-site/app/locations/page.tsx'), /locationPages\.map/);
+  assert.match(read('static-site/app/locations/page.tsx'), /solutionPages\.map/);
+  assert.match(read('components/experience/XpFooter.tsx'), /href: '\/locations\/'/);
 });

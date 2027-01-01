@@ -9,6 +9,7 @@ const explore = [
   { label: 'Services', href: '/services/' },
   { label: 'Project planner', href: '/project-planner/' },
   { label: 'Client stories', href: '/testimonials/' },
+  { label: 'Service areas', href: '/locations/' },
   { label: 'Contact', href: '/contact/' }
 ];
 
