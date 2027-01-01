@@ -204,7 +204,7 @@ export default function ConsultationForm({
     <form className={`v4-form ${compact ? 'v4-form--compact' : ''}`} onSubmit={submit} onFocusCapture={wakeBackend} noValidate>
       {contextHeading || context?.heading ? (
         <p className="v41-form-context">
-          <span aria-hidden="true">↳</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 4v12h13m-5-5 5 5-5 5" /></svg>
           {contextHeading || context?.heading}
         </p>
       ) : null}
@@ -337,7 +337,7 @@ export default function ConsultationForm({
 
       <p className="v41-form-privacy">
         By requesting a callback you agree that ScaleKit may contact you about this request. Read the{' '}
-        <a href="/privacy">privacy notice</a>.
+        <a href="/privacy/">privacy notice</a>.
       </p>
 
       <div className="v4-form-status" role="status" aria-live="polite">

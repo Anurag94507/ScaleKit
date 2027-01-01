@@ -638,7 +638,7 @@ export default function ContactV2() {
                     />
                     <span>
                       I agree to be contacted about this project. I have read the{' '}
-                      <a href="/privacy">privacy notice</a>. My details are not sold.
+                      <a href="/privacy/">privacy notice</a>. My details are not sold.
                     </span>
                   </label>
                   {errors.consent ? <p className="v2-field-error">{errors.consent}</p> : null}

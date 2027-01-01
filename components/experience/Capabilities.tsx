@@ -82,7 +82,7 @@ export default function Capabilities() {
           </div>
 
           <div className="xp-caps-actions">
-            <a href="/services" className="xp-btn xp-btn--ivory">
+            <a href="/services/" className="xp-btn xp-btn--ivory">
               <span>Explore all services</span>
               <span className="xp-btn-icon" aria-hidden="true">
                 ↗

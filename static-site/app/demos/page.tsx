@@ -6,6 +6,7 @@ import XpFooter from '@/components/experience/XpFooter';
 import ConsultTrigger from '@/components/experience/ConsultTrigger';
 import ServiceLabsLazy from '@/components/experience/ServiceLabsLazy';
 import '../v41.css';
+import { demoSlugs } from '@/lib/demo-catalog';
 
 const flagships = [
   {
@@ -78,14 +79,14 @@ const demos = [
 ];
 
 export const metadata: Metadata = withSiteSocial({
-  title: 'Live Experience Centre — seven working industry platforms',
+  title: 'Live Experience Centre — eight working industry platforms',
   description:
-    'Seven interactive concept platforms by ScaleKit: a pharmacy operating system, a university ERP, a gym, restaurant, salon, real estate and e-commerce site. Every control works.',
+    'Eight interactive concept platforms by ScaleKit: pharmacy, university ERP, gym, restaurant, salon, real estate, e-commerce and academy.',
   alternates: { canonical: '/demos/' },
   openGraph: {
-    title: 'Live Experience Centre — seven working industry platforms',
+    title: 'Live Experience Centre — eight working industry platforms',
     description:
-      'Open real pharmacy, university, gym, restaurant, salon, real estate and e-commerce demos. Built by ScaleKit.',
+      'Explore pharmacy, university, gym, restaurant, salon, real estate, e-commerce and academy demos. Built by ScaleKit.',
     images: [{ url: '/assets/demos/shots/medinova-desktop.webp', width: 1600, height: 1067, alt: 'MediNova pharmacy demo' }]
   }
 }, '/demos/');
@@ -101,10 +102,10 @@ export default function DemosIndexPage() {
             <div>
               <p className="v4-eyebrow">
                 <span className="v4-eyebrow-dot" aria-hidden="true" />
-                Live experience centre · 07 platforms
+                Live experience centre · {String(demoSlugs.length).padStart(2, '0')} platforms
               </p>
               <h1 id="v4-dc-title">
-                Seven worlds.
+                {demoSlugs.length} worlds.
                 <br />
                 <em>All working.</em>
               </h1>
@@ -122,15 +123,15 @@ export default function DemosIndexPage() {
             </div>
             <div className="v4-dc-mosaic" aria-hidden="true">
               <figure>
-                <img src="/assets/demos/shots/medinova-mobile.webp" alt="" width="780" height="1688" fetchPriority="high" />
+                <img src="/assets/demos/shots/medinova-mobile.webp" alt="MediNova pharmacy mobile storefront" width="780" height="1688" fetchPriority="high" />
                 <figcaption>MediNova · storefront</figcaption>
               </figure>
               <figure>
-                <img src="/assets/demos/shots/aurevia-desktop.webp" alt="" width="800" height="500" loading="lazy" fetchPriority="low" />
+                <img src="/assets/demos/shots/aurevia-desktop.webp" alt="Aurevia university desktop website" width="800" height="500" loading="lazy" fetchPriority="low" />
                 <figcaption>Aurevia · university</figcaption>
               </figure>
               <figure>
-                <img src="/assets/demos/shots/gyms-desktop.webp" alt="" width="800" height="500" loading="lazy" fetchPriority="low" />
+                <img src="/assets/demos/shots/gyms-desktop.webp" alt="Ironforge fitness studio demo" width="800" height="500" loading="lazy" fetchPriority="low" />
                 <figcaption>Ironforge · fitness</figcaption>
               </figure>
             </div>
@@ -181,11 +182,11 @@ export default function DemosIndexPage() {
                   </ul>
                   <p className="v4-dc-try"><strong>Try this:</strong> {demo.tryIt}</p>
                   <div className="v4-dc-actions">
-                    <a href={`/demos/${demo.slug}`} className="xp-btn xp-btn--blue">
+                    <a href={`/demos/${demo.slug}/`} className="xp-btn xp-btn--blue">
                       <span>Launch live demo</span>
                       <span className="xp-btn-icon" aria-hidden="true">↗</span>
                     </a>
-                    <a href={`/demos/${demo.slug}`} className="xp-text-link">
+                    <a href={`/demos/${demo.slug}/`} className="xp-text-link">
                       Desktop and mobile views <span aria-hidden="true">↗</span>
                     </a>
                   </div>
@@ -205,7 +206,7 @@ export default function DemosIndexPage() {
             </div>
             <div className="v4-dc-grid">
               {demos.map((demo, index) => (
-                <a key={demo.slug} href={`/demos/${demo.slug}`} className="v4-dc-card">
+                <a key={demo.slug} href={`/demos/${demo.slug}/`} className="v4-dc-card">
                   <div className="v4-dc-card-media">
                     <img
                       src={demo.image}

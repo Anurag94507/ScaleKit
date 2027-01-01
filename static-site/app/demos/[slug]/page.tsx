@@ -9,7 +9,7 @@ import '../../demos-v3b.css';
 import '../../flagship.css';
 import '../../demo-scroll.css';
 
-const slugs = ['medinova', 'aurevia', 'restaurants', 'gyms', 'salons', 'real-estate', 'education', 'ecommerce'] as const;
+import { demoSlugs as slugs } from '@/lib/demo-catalog';
 
 export const dynamicParams = false;
 

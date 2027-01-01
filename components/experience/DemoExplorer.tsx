@@ -282,7 +282,7 @@ export default function DemoExplorer() {
                 <strong>{active.name}</strong>
               </div>
               <div className="xp-demo-stage-actions">
-                <a href={`/demos/${active.slug}`} className="xp-btn xp-btn--blue">
+                <a href={`/demos/${active.slug}/`} className="xp-btn xp-btn--blue">
                   <span>Open live demo</span>
                   <span className="xp-btn-icon" aria-hidden="true">
                     ↗
@@ -327,7 +327,7 @@ export default function DemoExplorer() {
                     <div className="xp-demo-panel" id={`xp-demo-panel-${demo.slug}`}>
                       <p>{demo.desc}</p>
                       <div className="xp-demo-panel-actions">
-                        <a href={`/demos/${demo.slug}`} className="xp-text-link">
+                        <a href={`/demos/${demo.slug}/`} className="xp-text-link">
                           Open the live demo <span aria-hidden="true">↗</span>
                         </a>
                         <button type="button" className="xp-demo-brief-btn" onClick={() => buildLike(demo)}>
@@ -342,7 +342,7 @@ export default function DemoExplorer() {
             <p className="xp-demo-status" role="status" aria-live="polite">
               {added}
             </p>
-            <a href="/demos" className="xp-demo-all">
+            <a href="/demos/" className="xp-demo-all">
               Enter the full experience centre <span aria-hidden="true">↗</span>
             </a>
           </div>

@@ -39,7 +39,7 @@ export default function WorkShowcase() {
             world — identity, interface, motion and words working as one.
           </p>
           <div className="xp-work-intro-foot">
-            <a href="/demos" className="xp-btn xp-btn--ivory">
+            <a href="/demos/" className="xp-btn xp-btn--ivory">
               <span>Explore live demos</span>
               <span className="xp-btn-icon" aria-hidden="true">↗</span>
             </a>

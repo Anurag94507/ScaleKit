@@ -103,7 +103,7 @@ export default function ServiceShowcase() {
         </div>
 
         <div className="v2-showcase-foot">
-          <a href="/services" className="v2-text-link">
+          <a href="/services/" className="v2-text-link">
             Explore every service in detail <span aria-hidden="true">↗</span>
           </a>
         </div>

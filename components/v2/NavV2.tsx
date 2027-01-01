@@ -5,8 +5,8 @@ import { studioEmail } from '@/lib/content';
 
 const links = [
   { label: 'Studio', href: '/#studio' },
-  { label: 'Services', href: '/services' },
-  { label: 'Industries', href: '/industries' },
+  { label: 'Services', href: '/services/' },
+  { label: 'Industries', href: '/industries/' },
   { label: 'Demos', href: '/#demos' },
   { label: 'Work', href: '/#work' },
   { label: 'Approach', href: '/#process' },

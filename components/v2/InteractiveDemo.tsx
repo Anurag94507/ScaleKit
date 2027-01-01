@@ -154,8 +154,8 @@ export default function InteractiveDemo({ slug }: { slug: DemoSlug }) {
           <i aria-hidden="true" /> Concept demo — {meta.brand} · {meta.name}
         </span>
         <div className="dx-topbar-actions">
-          <a href="/demos">All demos</a>
-          <a href="/contact" className="dx-topbar-cta" onClick={addToBrief}>
+          <a href="/demos/">All demos</a>
+          <a href="/contact/" className="dx-topbar-cta" onClick={addToBrief}>
             Start a project ↗
           </a>
         </div>
@@ -177,10 +177,10 @@ export default function InteractiveDemo({ slug }: { slug: DemoSlug }) {
             This page is a concept demo — no real business, booking or payment is involved.
           </p>
           <div className="dx-convert-actions">
-            <a href="/contact" className="dx-btn dx-btn--light" onClick={addToBrief}>
+            <a href="/contact/" className="dx-btn dx-btn--light" onClick={addToBrief}>
               Start a similar project <span aria-hidden="true">↗</span>
             </a>
-            <a href="/demos" className="dx-btn dx-btn--outline-light">
+            <a href="/demos/" className="dx-btn dx-btn--outline-light">
               Explore all seven demos
             </a>
           </div>

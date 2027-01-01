@@ -1,4 +1,5 @@
 import ConsultTrigger from './ConsultTrigger';
+import { demoSlugs } from '@/lib/demo-catalog';
 
 /**
  * Compact 4.1 hero. One short headline, two actions and one real product
@@ -28,13 +29,13 @@ export default function PremiumHero() {
           </p>
 
           <div className="sk-hero-services">
-            <a href="/services/web-development">01 <b>Websites</b><small>Business sites, stores &amp; ERP</small></a>
-            <a href="/services/mobile-app-development">02 <b>Mobile apps</b><small>Android, iOS &amp; portals</small></a>
-            <a href="/services/meta-ads">03 <b>Meta Ads</b><small>Creatives, leads &amp; reporting</small></a>
+            <a href="/services/website-development/">01 <b>Websites</b><small>Business sites, stores &amp; ERP</small></a>
+            <a href="/services/mobile-app-development/">02 <b>Mobile apps</b><small>Android, iOS &amp; portals</small></a>
+            <a href="/services/meta-ads/">03 <b>Meta Ads</b><small>Creatives, leads &amp; reporting</small></a>
           </div>
           <div className="v41-hero-actions">
             <a href="#work" className="xp-btn xp-btn--blue v41-btn-lg">
-              <span>See My Works</span>
+              <span>See Our Work</span>
               <span className="xp-btn-icon" aria-hidden="true">↗</span>
             </a>
             <ConsultTrigger label="Talk to Anurag" className="xp-btn xp-btn--glass v41-btn-lg" />
@@ -75,8 +76,8 @@ export default function PremiumHero() {
             />
           </figure>
 
-          <a href="/demos" className="v41-stage-link">
-            <span aria-hidden="true">08</span>
+          <a href="/demos/" className="v41-stage-link">
+            <span aria-hidden="true">{String(demoSlugs.length).padStart(2, '0')}</span>
             <span><strong>Live industry platforms</strong><small>Open the experience centre</small></span>
             <span aria-hidden="true">↗</span>
           </a>

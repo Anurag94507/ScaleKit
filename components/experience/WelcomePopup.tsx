@@ -54,16 +54,23 @@ export default function WelcomePopup({
       if (!isHomepage() || welcomeSeen()) return;
       markWelcomeSeen();
       setOpen(true);
-    }, 1200);
+    }, 20000);
+    // Warm the real modal portrait shortly before the eligible automatic opening.
+    const imageTimer = window.setTimeout(() => {
+      const portrait = new Image();
+      portrait.src = '/images/team/anurag-mishra-studio-popup.webp';
+    }, 15000);
 
     // An intentional assistant interaction takes priority over the welcome.
     const onAsk = () => {
       window.clearTimeout(timer);
+      window.clearTimeout(imageTimer);
       markWelcomeSeen();
     };
     window.addEventListener('scalekit:ask', onAsk);
     return () => {
       window.clearTimeout(timer);
+      window.clearTimeout(imageTimer);
       window.removeEventListener('scalekit:ask', onAsk);
     };
   }, [autoOpen]);
@@ -126,7 +133,7 @@ export default function WelcomePopup({
       <button type="button" className="v4-pop-backdrop" aria-label="Close welcome message" onClick={close} />
       <div className="v4-pop-dialog" role="dialog" aria-modal="true" aria-labelledby="v4-pop-title" ref={dialogRef}>
         <button type="button" className="v4-pop-close" aria-label="Close welcome message" onClick={close} ref={closeRef}>
-          <span aria-hidden="true">✕</span>
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 6 12 12M18 6 6 18" /></svg>
         </button>
 
         <div className="v4-pop-grid">
@@ -137,6 +144,7 @@ export default function WelcomePopup({
                 alt={featuredMember.photoAlt}
                 width="720"
                 height="900"
+                loading="eager"
                 decoding="async"
               />
             </picture>

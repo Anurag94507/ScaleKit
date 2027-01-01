@@ -51,7 +51,7 @@ export default function AiAutomation() {
               calmer operation: faster replies, fewer errors, and a person still in control of the
               decisions that matter.
             </p>
-            <a href="/services/ai-business-automation" className="xp-text-link xp-text-link--light">
+            <a href="/services/ai-business-automation/" className="xp-text-link xp-text-link--light">
               AI &amp; automation services <span aria-hidden="true">↗</span>
             </a>
           </div>
@@ -90,7 +90,7 @@ export default function AiAutomation() {
                 </li>
               ))}
             </ul>
-            <a href="/demos/medinova" className="xp-ai-panel-link">
+            <a href="/demos/medinova/" className="xp-ai-panel-link">
               Open the pharmacy platform <span aria-hidden="true">↗</span>
             </a>
           </aside>

@@ -87,7 +87,7 @@ export default function HeroV2() {
                 ↗
               </span>
             </a>
-            <a href="/demos" className="v2-btn v2-btn--ghost">
+            <a href="/demos/" className="v2-btn v2-btn--ghost">
               <span>Explore Live Demos</span>
               <span aria-hidden="true">↓</span>
             </a>
